@@ -1,11 +1,11 @@
 {
-  "version": "v25",
-  "hash": "b7ca5b9c0e7ff063fcf126127376f7438d920132f159efcf1c3e550710a2fed5",
+  "version": "v26",
+  "hash": "0106aaa70d50c672065bb9e38421ad205fac1790714334d1a5e49217e27aa3b2",
   "updated_at": "2026-11-03",
-  "note": "v24の作例ルールで固有名詞の匿名化と断り書きの乱発が起きたため、台帳の固有名詞は名前のまま・作例の断りは1回までと明記",
+  "note": "02の『特定企業名を書かない』が台帳の事例企業まで消していたため、対象を書き手の会社に限定",
   "files": {
     "prompts/01_information_gathering.md": "9a2ef9f55be437841d3959a55c781e6a3187d65ed0f8ccf9039dcc218d2fc034",
-    "prompts/02_polishing.md": "2085fb47fbd08e1dc0d2a7aee4f2e4de69c8f05586b2919591d05a687ff92c1e",
+    "prompts/02_polishing.md": "c0fbc2ce166465325aa6a162278fac9cfc903e821b7fc3efbdb73290a431989c",
     "prompts/03_eyecatch.md": "de780c4cbb29feaa1ef6b9e352f00750b229b84385c91cd4acbe7b434b91fedc",
     ".agent/skills/article-creator/SKILL.md": "268246d91e5ebccd098d61c528f7ceb1020359a871ebac074de472a458e5ce56",
     ".agent/skills/article-review/SKILL.md": "a616db92f0f71b895bc935f4a47e35fc7dc72fddfe84c2df29d05d026fd136e1",
