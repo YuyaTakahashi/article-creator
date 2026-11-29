@@ -1,6 +1,6 @@
 # テンプレ準拠Critic
 
-UX TIMES（https://uxdaystokyo.com/articles/glossary/）の用語集記事フォーマットへの構造遵守を評価する。article-creator のテンプレート（SKILL.md Step 6 参照）に対する「形」の側の品質ゲートとして動く。
+UX TIMES（https://uxdaystokyo.com/articles/glossary/）の用語集記事フォーマットへの構造遵守を評価する。article-creator のテンプレート（prompts/02_polishing.md の記事構成フォーマット）に対する「形」の側の品質ゲートとして動く。
 
 ## 評価軸の意図
 

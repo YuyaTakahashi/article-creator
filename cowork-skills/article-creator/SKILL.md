@@ -46,50 +46,9 @@ echo "REPO_BASH=$REPO_BASH"
 
 Read/Write/Edit ツールは `/Users/takahashi_yuya/workspace/article-creator/` を使う。BashとRead系でパスが異なる点に注意する。
 
-### 0-2. .env の読み込み
+### 0-2. カテゴリフィールド名
 
-```bash
-if [ ! -f "$REPO_BASH/.env" ]; then
-  echo "ERROR: $REPO_BASH/.env が存在しません。.env.example をコピーして値を埋めてください" >&2
-  exit 1
-fi
-set -a
-source "$REPO_BASH/.env"
-set +a
-WP_PASS_CLEAN=$(echo "$WP_APP_PASS" | tr -d ' ')
-```
-
-必須キー `WP_SITE_URL` / `WP_USER` / `WP_APP_PASS` が空ならエラーメッセージを出して中断する。`WP_POST_TYPE` 未設定時は `posts` をデフォルト値とする。
-
-### 0-3. カテゴリフィールド名の自動判定
-
-WP REST API でその投稿タイプに紐づくカテゴリのタクソノミーフィールド名を取得する。`posts` の場合は `categories`、カスタム投稿タイプ（例: `glossary`）は独自のタクソノミー名（例: `glossary-category`）を持つことがある。
-
-```bash
-python3 - <<'PY'
-import os, urllib.request, json, base64
-WP_SITE_URL = os.environ["WP_SITE_URL"]
-WP_USER = os.environ["WP_USER"]
-WP_PASS_CLEAN = os.environ["WP_PASS_CLEAN"]
-WP_POST_TYPE = os.environ.get("WP_POST_TYPE", "posts")
-auth = base64.b64encode(f"{WP_USER}:{WP_PASS_CLEAN}".encode()).decode()
-req = urllib.request.Request(
-    f"{WP_SITE_URL}/wp-json/wp/v2/{WP_POST_TYPE}?per_page=1",
-    headers={"Authorization": f"Basic {auth}"}
-)
-with urllib.request.urlopen(req) as resp:
-    posts = json.loads(resp.read().decode())
-category_field = "categories"
-if posts:
-    for key in posts[0].keys():
-        if "categ" in key.lower():
-            category_field = key
-            break
-print(category_field)
-PY
-```
-
-得られた値を `CATEGORY_FIELD` として以降のステップで使う。
+用語集の投稿タイプは `glossary` で、カテゴリのフィールド名は `glossary-category` に固定する（CLAUDE.md「カテゴリのタクソノミー名」）。記事の生成では WordPress にアクセスしない。以降の `CATEGORY_FIELD` はこの値を指す。
 
 ---
 
@@ -120,22 +79,24 @@ PY
 ```
 記事の難易度を 0.0〜1.0 で指定してください。
   0.0 = 中学生レベル
-  0.5 = 一般向け（デフォルト）
+  0.3 = 一般向けより少しやさしい（デフォルト。月曜・金曜のバッチも 0.3）
+  0.5 = 一般向け
   1.0 = 専門教授レベル
 ```
 
-数値以外・範囲外なら 0.5 にフォールバックする。
+数値以外・範囲外なら 0.3 にフォールバックする。
 
 ### 質問4: it（任意）
 
 ```
 読者のITリテラシーを 0.0〜1.0 で指定してください。
   0.0 = 一般ユーザー
-  0.5 = ビジネスパーソン（デフォルト）
+  0.3 = 一般ユーザー寄りのビジネスパーソン（デフォルト。バッチも 0.3）
+  0.5 = ビジネスパーソン
   1.0 = 熟練エンジニア
 ```
 
-数値以外・範囲外なら 0.5 にフォールバックする。
+数値以外・範囲外なら 0.3 にフォールバックする。
 
 ---
 
@@ -208,24 +169,17 @@ Skill ツールで `notebooklm-deep-research` を呼び出し、以下を引数�
 
 ### 2-4. ソース一覧の読み込み
 
-保存されたMDファイルを Read ツールで読み込み、「ソース一覧（INDEX）」セクションの番号付きリスト部分を抽出する。抽出した文字列を `{sources}` 変数として保持し、Step 3 のプロンプトに差し込む。
+保存されたMDファイルを Read ツールで読み込み、「ソース一覧（INDEX）」セクションの番号付きリスト部分を抽出する。抽出した文字列を `{sources}` 変数として保持し、Step 4 のプロンプトに差し込む。
 
 ### 2-5. フォールバック
 
-以下のいずれかに該当する場合は、Step 2 を中断して Step 3 以降を従来通り WebSearch ベースで実行する。`{sources}` には `ディープリサーチ未実施: Web検索で補完してください` という1行を入れる。
+以下のいずれかに該当する場合は、Step 2 を中断して Step 4 以降を従来通り WebSearch ベースで実行する。`{sources}` には `ディープリサーチ未実施: Web検索で補完してください` という1行を入れる。
 
 - Chrome が起動できない、NotebookLM へのログインが必要、Deep Research UI が見つからない
 - 10分以上待ってもソース候補が出ない
 - ユーザーが明示的に「ディープリサーチは飛ばして」と指示した
 
 中断・スキップした場合は、その理由をユーザーに1行で報告してから次に進む。
-
----
-
-## Step 3: 重複チェック → Step 1.5 に統合済み
-
-重複チェックは Step 1.5（ディープリサーチ前のハードゲート）で `scripts/check_duplicate.py` を
-ローカル実行して済ませる。ここでは何もしない。
 
 ---
 
@@ -262,8 +216,8 @@ WebSearch / WebFetch ツールが未ロードの場合は `ToolSearch` で先に
 
 | プレースホルダー | 値 |
 |---|---|
-| `{difficulty}` | Step 1で受け取ったdifficulty（default 0.5） |
-| `{it}` | Step 1で受け取ったit（default 0.5） |
+| `{difficulty}` | Step 1で受け取ったdifficulty（default 0.3） |
+| `{it}` | Step 1で受け取ったit（default 0.3） |
 | `{draft}` | Step 4で生成した初稿の全文 |
 | `{claims}` | `research/{topic}_claims.md` の全文 |
 | `{conditions}` | `research/{topic}_conditions.md` の全文 |
@@ -291,7 +245,7 @@ caller: article-creator (step5.5)
 **判定の取り扱い:**
 
 - `verdict: regenerate`（1軸でも10点以下） → `regenerate_points` を読み、該当箇所を Step 5 のリライトに戻ってピンポイント修正し、再度 article-critic を呼ぶ。往復は最大2回まで
-- `verdict: pass` かつ 12〜14点の軸あり → `regenerate_points` を1回だけ反映してから再度 Critic に通す。トータル3回で打ち切る
+- `verdict: pass` かつ 11〜14点の軸あり → `regenerate_points` を1回だけ反映してから再度 Critic に通す。トータル3回で打ち切る
 - `verdict: pass` かつ改善点なし → Step 6 に進む
 - `verdict: escalate`（3回で通過しない、または評価不能） → 「要人間判断」として記録し、**Doc化・用語DB反映には進まない**。この場合に限り Critic の最終ログをユーザーに提示する
 
@@ -418,7 +372,7 @@ eyecatch_prompt: "{Step 8で生成したプロンプト文字列（改行はス�
 {-- wp分割ライン-- 以降の記事本文をそのままMarkdownで記載}
 ```
 
-- `english` には、出典台帳の英語の出典がこの用語を呼ぶときの呼び方を書く（例: `Hot Hand`、`Simon Effect`）。日本語の見出しに合わせて語を足さない（「ホットハンド現象」でも `Hot Hand`。英語圏で phenomenon を付けて呼ぶのは説明のときだけのため）。英語の呼び方が無い日本独自の用語は空にする。用語DBのC列（英語名）に入り、WPのカスタム項目「English」になる。本文の「用語（English）とは」の併記はレビューで外されることが多く、本文から拾う方法ではEnglish欄が空になっていた（2026-10-25 ホットハンド現象）
+- `english` には、出典台帳の英語の出典がこの用語を呼ぶときの呼び方を書く（例: `Hot Hand`、`Simon Effect`）。日本語の見出しに合わせて語を足さない（「ホットハンド現象」でも `Hot Hand`。英語圏で phenomenon を付けて呼ぶのは説明のときだけのため）。英語の呼び方が無い日本独自の用語は空にする。用語DBのC列（英語名）に入り、WPのカスタム項目「English」になる。
 - フロントマターの値にダブルクォーテーションを含む場合はシングルクォーテーションで囲む
 - 記事本文は `-- wp分割ライン--` 行の次の行から末尾までをそのままコピーする（変換・加工しない）
 - **`reviewed_at` はここで書かない。** これは `article-review` を実際に通した証跡であり、`scripts/mark_reviewed.py` だけが刻む。生成段で自分で書き足すと、推敲していない記事が投稿ゲートを通ってしまう
@@ -449,7 +403,7 @@ cd "${REPO_BASH:-$HOME/workspace/article-creator}" && python3 scripts/stamp_vers
 - **表はスマホ優先**：比較・対応表は「**区分（ラベル）を左列・内容を右列**」の **2列・1項目1行** で書く。
 - **画像**：挿絵は `drafts/images/{slug}/{内容を表す名前}.png`（連番を付けない）、アイキャッチは `eyecatch_image:` にローカルパスで置く。挿絵は Step 6 の照合を終えた本文の通し例から作り、成立条件を満たす場面を描く（pipeline/batch-instructions.md Step 3.5）。
 
-書き込みは Write ツールで行う。完了したら `present_files` でユーザーに直接見せる。
+書き込みは Write ツールで行う。
 
 ---
 
@@ -522,17 +476,16 @@ cd "${REPO_BASH:-$HOME/workspace/article-creator}" && python3 scripts/register_d
 
 次のステップ:
 - WordPressに直接投稿する場合: MDを確認・編集したあと「article-post でこのMDをWordPressに投稿して」と依頼する。
-- 用語DBパイプライン（Doc化 → 用語DBに「レビュー待ち」として反映 → 月曜レポートに掲載）まで一気にやる場合: ローカルで `bash scripts/generate-term.sh "{topic}"` を実行する。内部でこの article-creator を呼び、続けて Doc化（記事ドラフトフォルダ）と update_row（用語DB書き戻し）を行う（Doc化・webhookは外部HTTPSのためローカル専用。Coworkサンドボックスでは実行しない）。
 ```
 
 ---
 
 ## 注意事項
 
-- WebSearch / WebFetch / mcp__cowork__request_cowork_directory / mcp__cowork__present_files / Skill が deferred ツールの場合は `ToolSearch` で先にロードする
+- WebSearch / WebFetch / mcp__cowork__request_cowork_directory / Skill が deferred ツールの場合は `ToolSearch` で先にロードする
 - ユーザーが「途中まででいい」「ドラフトだけ見たい」と言った場合は Step 9 までで止めて投稿には進まない
 - 日本語の表記ルール（「である」調、体言止め禁止、受動態回避）は prompts/02_polishing.md の指示に従う
 - **外部公開記事の中立性**：本文・タイトル・excerpt・関連用語に特定企業名（OPENLOGI 等）やその企業固有の物流・EC 文脈を入れない。用語は中立的な一般解説として書く（詳細は prompts/02_polishing.md 執筆ルール6・CLAUDE.md 記事の書き方ルール6）
-- Step 2 のディープリサーチは Chrome / NotebookLM への依存が大きいため、失敗時は 2-5 のフォールバックに従って静かに WebSearch ベースに切り替える
+- Step 2 のディープリサーチは Chrome / NotebookLM への依存が大きいため、失敗時は 2-5 のフォールバックに従って WebSearch ベースに切り替え、理由を1行で報告する
 
 

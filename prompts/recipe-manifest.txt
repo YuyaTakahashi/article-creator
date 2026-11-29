@@ -15,7 +15,7 @@
 #   pipeline/*-batch-prompt.md           … 同上
 #   style-guide-eyecatch.md              … 挿絵・アイキャッチの絵柄の話で、本文を変えないため
 #   .agent/skills/article-post/SKILL.md  … 投稿時のHTML変換で、下書き本文を変えないため
-#   scripts/*.py                         … 画像生成・投稿の実装で、書きぶりを決めないため
+#   scripts/*.py                         … 画像生成・投稿の実装で、書きぶりを決めないため（gpt_write.py だけは書き直しの指示を持つので入れる）
 
 prompts/01_information_gathering.md
 prompts/02_polishing.md
@@ -28,3 +28,4 @@ prompts/03_eyecatch.md
 .agent/skills/article-critic/references/reader-critic.md
 .agent/skills/article-critic/references/readability-critic.md
 CLAUDE.md
+scripts/gpt_write.py

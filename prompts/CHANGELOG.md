@@ -3,6 +3,32 @@
 記事の書きぶりを決めるプロンプト群（prompts/recipe-manifest.txt）の変更履歴。
 各記事のフロントマター `creator_version` はここの版番号を指す。
 
+## v28 — 2026-11-29
+
+言い換えの厳格モードを外す：日常で目にする語と主題に含まれる語は言い換えない（01・02 P6・gpt_write 指示6・読み手目線Critic 項目3）
+
+レシピhash: `79389b08e025`
+
+変更されたファイル:
+  - .agent/skills/article-critic/references/reader-critic.md
+  - prompts/01_information_gathering.md
+  - prompts/02_polishing.md
+  - scripts/gpt_write.py
+
+## v27 — 2026-11-29
+
+- 2026-11-29 版を据え置いたまま lock を更新（不具合の掃除（Critic判定の穴・escalate統一・difficulty既定0.3・古い参照・Step 0のWPアクセス削除）と gpt_write.py をレシピ構成に追加（書きぶりは変えない）） — 対象: .agent/skills/article-creator/SKILL.md, .agent/skills/article-critic/SKILL.md, .agent/skills/article-critic/references/reader-critic.md, .agent/skills/article-critic/references/template-critic.md, scripts/gpt_write.py（レシピに追加）
+
+- 2026-11-29 版を据え置いたまま lock を更新（article-critic が Mac の正本ルーブリックを読むようにした（書きぶりは変えない）） — 対象: .agent/skills/article-critic/SKILL.md
+
+見出しの定型禁止・定義文の型・情緒表現の禁止をゆるめ、主語の採点を2通りに読める文に絞る
+
+レシピhash: `e5a594ed486d`
+
+変更されたファイル:
+  - .agent/skills/article-critic/references/style-critic.md
+  - prompts/02_polishing.md
+
 ## v26 — 2026-11-03
 
 02の『特定企業名を書かない』が台帳の事例企業まで消していたため、対象を書き手の会社に限定
