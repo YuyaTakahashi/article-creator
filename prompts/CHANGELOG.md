@@ -3,6 +3,16 @@
 記事の書きぶりを決めるプロンプト群（prompts/recipe-manifest.txt）の変更履歴。
 各記事のフロントマター `creator_version` はここの版番号を指す。
 
+## v29 — 2026-11-29
+
+書き上げたあとに GPT へ「平易な表現に書き直して」とだけ頼み、照合をかけ直す工程（Step 9.5・regenerate_gpt 6.2）を入れる
+
+レシピhash: `d6407165483e`
+
+変更されたファイル:
+  - .agent/skills/article-creator/SKILL.md
+  - scripts/gpt_edit.py（レシピに追加）
+
 ## v28 — 2026-11-29
 
 言い換えの厳格モードを外す：日常で目にする語と主題に含まれる語は言い換えない（01・02 P6・gpt_write 指示6・読み手目線Critic 項目3）

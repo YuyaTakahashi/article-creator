@@ -149,6 +149,26 @@ def place_illustrations(md_path, plan_path, model):
     plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def recheck_facts(topic):
+    """平易化のあと、article-creator の Step 6（出典台帳と成立条件での照合）だけをかけ直す。"""
+    prompt = (f"作業ディレクトリは {REPO}。drafts/{topic}.md に、article-creator スキルの Step 6（出典台帳と成立条件での照合）だけを行う。"
+              f"台帳は research/{topic}_claims.md、成立条件メモは research/{topic}_conditions.md。"
+              "直すのは、台帳に無い事実文と、台帳とずれた言い換え（範囲を広げた・言い切りを弱めた・数や条件を変えた）だけにする。"
+              "言い回し・文の長さ・見出しの文言には手を入れない。最小限の説明と excerpt を一致させる。"
+              "出力の最後の1行は次の形にする: CHECK: 照合修正=<件数> <直した箇所の要約>")
+    print("$ claude -p （照合のかけ直し）", flush=True)
+    try:
+        r = subprocess.run(["claude", "-p", prompt, "--dangerously-skip-permissions"],
+                           cwd=REPO, text=True, capture_output=True, timeout=1200, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return "CHECK: 20分で終わらなかった。照合を手でかけ直す"
+    lines = [l for l in r.stdout.splitlines() if l.startswith("CHECK:")]
+    if lines:
+        return lines[-1]
+    tail = " / ".join(((r.stderr or "") + (r.stdout or "")).strip().splitlines()[-2:])
+    return f"CHECK: 結果を読めなかった（{tail[:200]}）。照合を手でかけ直す"
+
+
 def run_critic(topic, difficulty, it, attempt=1):
     prompt = (f"article-critic スキルで drafts/{topic}.md を評価する。作業ディレクトリは {REPO}。"
               f"article_type=ux_glossary, topic={topic}, difficulty={difficulty}, it={it}, attempt_count={attempt}, "
@@ -372,6 +392,7 @@ def main():
     ap.add_argument("--it", default="0.3")
     ap.add_argument("--skip-gpt", action="store_true", help="pipeline/gpt にある既存の turn3 を使う")
     ap.add_argument("--skip-critic", action="store_true")
+    ap.add_argument("--skip-plain", action="store_true", help="GPT の平易化と照合のかけ直しを省く")
     a = ap.parse_args()
 
     md = REPO / f"drafts/{a.topic}.md"
@@ -416,6 +437,12 @@ def main():
     critic = "CRITIC: 省略（--skip-critic）" if a.skip_critic else \
         critic_loop(a.topic, md, slug, a.model, a.difficulty, a.it)
     print(critic)
+    # 6.2 GPT に「平易な表現に書き直して」とだけ頼み、Step 6 の照合をかけ直す（v29）
+    if a.skip_plain:
+        print("PLAIN: 省略（--skip-plain）")
+    else:
+        r = subprocess.run(["python3", "scripts/gpt_edit.py", str(md.relative_to(REPO)), "--model", a.model], cwd=REPO)
+        print(recheck_facts(a.topic) if r.returncode == 0 else "PLAIN: 平易化に失敗した。元の本文のまま進める")
     # 挿絵の見出しは、ループで見出しの文言が変わったあとの本文に合わせる（数と順番は変わらない）
     remap_images(REPO / f"drafts/{slug}-images.json", old_h2, body_h2(md.read_text(encoding="utf-8")))
     place_illustrations(md, REPO / f"drafts/{slug}-images.json", a.model)

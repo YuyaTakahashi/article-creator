@@ -1,13 +1,13 @@
 {
-  "version": "v28",
-  "hash": "79389b08e025be9bb27b40f68f942186d36bfb87a11e32f9933c2296da69309e",
+  "version": "v29",
+  "hash": "d6407165483ede84b612dacaa270d6f03e70fdd7839c004924436fbd63689420",
   "updated_at": "2026-11-29",
-  "note": "言い換えの厳格モードを外す：日常で目にする語と主題に含まれる語は言い換えない（01・02 P6・gpt_write 指示6・読み手目線Critic 項目3）",
+  "note": "書き上げたあとに GPT へ「平易な表現に書き直して」とだけ頼み、照合をかけ直す工程（Step 9.5・regenerate_gpt 6.2）を入れる",
   "files": {
     "prompts/01_information_gathering.md": "a9e4290ef9e671d9a4f087b4cead40ecc9f405f6aa08d686c9564878f63188a7",
     "prompts/02_polishing.md": "7bbc245dfb55e32822ce44061f451972dcb998ff11c7ebd8155ec9581e371589",
     "prompts/03_eyecatch.md": "de780c4cbb29feaa1ef6b9e352f00750b229b84385c91cd4acbe7b434b91fedc",
-    ".agent/skills/article-creator/SKILL.md": "20199f7b9983d3367f1ba828b207d6e1215fb13ba9afbe18ef8244234a8505ed",
+    ".agent/skills/article-creator/SKILL.md": "d397ac119036f5481972dd7677c7f1d69c75718cfad8ca6afe4d89285364a345",
     ".agent/skills/article-review/SKILL.md": "a616db92f0f71b895bc935f4a47e35fc7dc72fddfe84c2df29d05d026fd136e1",
     ".agent/skills/article-critic/SKILL.md": "216c7454983ad4d361ded32cdabd2cbf4280060acff49e37a63571652f650c81",
     ".agent/skills/article-critic/references/template-critic.md": "8fdfd854f749edd09320aa5ee206f0c5815fdc83ee563223a16e717b0c8bcbfd",
@@ -15,6 +15,7 @@
     ".agent/skills/article-critic/references/reader-critic.md": "8b4e199f215a64ecc4d3b47d06479be43370535c4af7ef182b16f24acb680600",
     ".agent/skills/article-critic/references/readability-critic.md": "a39ac4d8bc1df65b2a4f8d743c2973d76c1590dcace38aacbf015f15fe8e0df8",
     "CLAUDE.md": "758a1fa0dfc9de0dde6af1f48a1845ef5877cca7b4dd57c2ec9398c303df7a0c",
-    "scripts/gpt_write.py": "8e409609b160bef7f2e43e491b3bee4250b0de8ddf53aa833d5b5b1f6f057906"
+    "scripts/gpt_write.py": "8e409609b160bef7f2e43e491b3bee4250b0de8ddf53aa833d5b5b1f6f057906",
+    "scripts/gpt_edit.py": "a80f04cf0f26ebce6aa7d3e1e391a014538c4f3deb71674b9993384691d2b790"
   }
 }

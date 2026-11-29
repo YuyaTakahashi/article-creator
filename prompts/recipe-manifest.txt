@@ -29,3 +29,4 @@ prompts/03_eyecatch.md
 .agent/skills/article-critic/references/readability-critic.md
 CLAUDE.md
 scripts/gpt_write.py
+scripts/gpt_edit.py
