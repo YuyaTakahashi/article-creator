@@ -1,0 +1,4 @@
+saved: pipeline/gpt/ヒューマン・アウト・オブ・ザ・ループ_turn1.md, pipeline/gpt/ヒューマン・アウト・オブ・ザ・ループ_turn2.md (model=gpt-6.1-sol)
+saved: pipeline/gpt/ヒューマン・アウト・オブ・ザ・ループ_turn3_gpt-6.1-sol.md (model=gpt-6.1-sol)
+saved: pipeline/gpt/ヒューマン・アウト・オブ・ザ・ループ_meta.json (english=Human Out Of The Loop)
+添削した: experiments/premise-2026-12-06/v29/edited.md（model=gpt-6.1-sol）

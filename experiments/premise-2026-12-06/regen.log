@@ -1,0 +1,37 @@
+用語DB: G-041 / 前の版 v23 / 旧Doc https://docs.google.com/document/d/1O1hpJMgJkp9yB5vUQJ8nguvgi_xkvRNBdLaxkNW_dlM/edit
+$ python3 scripts/gpt_write.py ヒューマン・アウト・オブ・ザ・ループ --model gpt-6.1-sol --difficulty 0.3 --it 0.3
+saved: pipeline/gpt/ヒューマン・アウト・オブ・ザ・ループ_turn1.md, pipeline/gpt/ヒューマン・アウト・オブ・ザ・ループ_turn2.md (model=gpt-6.1-sol)
+saved: pipeline/gpt/ヒューマン・アウト・オブ・ザ・ループ_turn3_gpt-6.1-sol.md (model=gpt-6.1-sol)
+saved: pipeline/gpt/ヒューマン・アウト・オブ・ザ・ループ_meta.json (english=Human Out Of The Loop)
+drafts を更新した（最小限の説明: 不正検知などで、人を介さず判断から実行まで進める運用）
+$ python3 scripts/stamp_version.py drafts/ヒューマン・アウト・オブ・ザ・ループ.md
+ヒューマン・アウト・オブ・ザ・ループ.md: v30
+$ claude -p （article-critic）
+添削した: drafts/ヒューマン・アウト・オブ・ザ・ループ.md（model=gpt-6.1-sol）
+CRITIC: 判定行を読めなかった（Permission allow rule (../../.claude/settings.json): Write(/Users/takahashi_yuya/workspace/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/Users/takahashi_yuya/work）。article-critic を手で通す
+CRITIC: 判定行を読めなかった（Permission allow rule (../../.claude/settings.json): Write(/Users/takahashi_yuya/workspace/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/Users/takahashi_yuya/work）。article-critic を手で通す（ループは止めた）
+$ claude -p （照合のかけ直し）
+CHECK: 結果を読めなかった（Permission allow rule (../../.claude/settings.json): Write(/Users/takahashi_yuya/workspace/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/Users/takahashi_yuya/work）。照合を手でかけ直す
+  挿絵: 判断のひと回りに人がいない → 人が関わらないのは「1件ごとの判断と実行」
+  挿絵: 迷惑メールの振り分けで考える → メールの自動振り分けを設計する
+  挿絵の位置: 人が関わらないのは「1件ごとの判断と実行」 → 1段落目の後（不正検知の例では、取引が不正ら…）
+  挿絵の位置: メールの自動振り分けを設計する → 3段落目の後（- **判断の頻度**：受信の…）
+$ python3 scripts/make_doc_md.py drafts/ヒューマン・アウト・オブ・ザ・ループ.md --old-doc-url https://docs.google.com/document/d/1O1hpJMgJkp9yB5vUQJ8nguvgi_xkvRNBdLaxkNW_dlM/edit
+書き出した: pipeline/doc-ready/ヒューマン・アウト・オブ・ザ・ループ.md
+*（版：v30 ／ レシピhash 20b34c168ab0 ／ 生成日 2026-12-06 ／ この行はレビュー用で、WordPressには載りません）*
+Docを作った: https://docs.google.com/document/d/1dIbLKXcfhmpfkRYvVjuXKfemqMXGOrPNDIX02L9E6p8/edit
+$ python3 scripts/doc_images.py send drafts/ヒューマン・アウト・オブ・ザ・ループ.md --doc-url https://docs.google.com/document/d/1dIbLKXcfhmpfkRYvVjuXKfemqMXGOrPNDIX02L9E6p8/edit
+  ok eyecatch-1 をDocに入れた
+  ok eyecatch-2 をDocに入れた
+  ok illust-1（人が関わらないのは「1件ごとの判断と実行」） をDocに入れた
+  ok illust-2（メールの自動振り分けを設計する） をDocに入れた
+     ※ after「- **判断の頻度**：受信の」の段落が見つからず、見出しの直後に入れた。Docで位置を確かめる
+$ python3 scripts/register_draft.py drafts/ヒューマン・アウト・オブ・ザ・ループ.md --id G-041 --doc-url https://docs.google.com/document/d/1dIbLKXcfhmpfkRYvVjuXKfemqMXGOrPNDIX02L9E6p8/edit --regenerated-from v23 --old-doc-url https://docs.google.com/document/d/1O1hpJMgJkp9yB5vUQJ8nguvgi_xkvRNBdLaxkNW_dlM/edit
+用語DB: G-041（42行目）に反映する
+初稿を控えた: drafts/_baseline/ヒューマン・アウト・オブ・ザ・ループ_v30.md
+完了: G-041 / status=レビュー待ち / https://docs.google.com/document/d/1dIbLKXcfhmpfkRYvVjuXKfemqMXGOrPNDIX02L9E6p8/edit
+警告: article-critic の当日ログが見つからない （/Users/takahashi_yuya/workspace/agentic-solution/AGENT_REPORTS/article-critic-logs/2026-12-06）。
+  「ヒューマン・アウト・オブ・ザ・ループ」の生成で品質ゲート（Step 5.5 / 8.5）を飛ばした可能性がある。 冗長さ・繰り返しの確認をしていないまま登録される。
+
+完了: G-041 / https://docs.google.com/document/d/1dIbLKXcfhmpfkRYvVjuXKfemqMXGOrPNDIX02L9E6p8/edit
+CRITIC: 判定行を読めなかった（Permission allow rule (../../.claude/settings.json): Write(/Users/takahashi_yuya/workspace/**) is not matched by file permission checks — only Edit(path) rules are. Use Edit(/Users/takahashi_yuya/work）。article-critic を手で通す（ループは止めた）
