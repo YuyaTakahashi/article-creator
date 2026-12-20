@@ -3,6 +3,59 @@
 記事の書きぶりを決めるプロンプト群（prompts/recipe-manifest.txt）の変更履歴。
 各記事のフロントマター `creator_version` はここの版番号を指す。
 
+## v33 — 2026-12-20
+
+読み手役チェックを2回読みに：読み手役を2回別々に読ませ、両方に出た詰まりだけを直す（novice_read.py --runs 2・05_novice_merge.md）／直すために足す文に、新しい語と台帳外の推論を入れない（P8・Step 9.6）／2回目で足した文が原因の詰まりは、文を足さずに言い換えか削除で直す（2026-12-20 ヒューマン・アウト・オブ・ザ・ループで、同じ記事でも詰まりが9件と11件にぶれ、直した版で足した文が新しい詰まりを生んだことから）
+
+レシピhash: `ac9ee173eab1`
+
+変更されたファイル:
+  - .agent/skills/article-creator/SKILL.md
+  - prompts/02_polishing.md
+  - prompts/05_novice_merge.md（レシピに追加）
+  - scripts/novice_read.py
+
+## v32 — 2026-12-13
+
+わかりやすい方に倒す：優先順位で『一読で分かり要点が残る』を範囲より上に／基礎事実の前提と断った単純化は台帳外でも可／まとめ（要点の再提示）を解禁し照合・Criticで削らない／新原則P8（前提を先に・中の物は動きで・前の言葉でつなぐ・具体→抽象・名前は後で・到達点・誤解の先回り・対比1行・根拠は主役から外す）／生成後に前提知識ゼロの読み手役（GPT）が詰まりを挙げるStep 9.6とnovice_read.pyを追加（2026-12-13 yuyaの指摘から）
+
+レシピhash: `8a5eefa066cc`
+
+変更されたファイル:
+  - .agent/skills/article-creator/SKILL.md
+  - .agent/skills/article-critic/references/readability-critic.md
+  - .agent/skills/article-critic/references/reader-critic.md
+  - prompts/02_polishing.md
+  - prompts/04_novice_reader.md（レシピに追加）
+  - scripts/gpt_write.py
+  - scripts/novice_read.py（レシピに追加）
+
+## v31 — 2026-12-06
+
+- 2026-12-06 版を据え置いたまま lock を更新（gpt_write.py に文字コード宣言を追加（Python 3.9 の長い行の誤判定を回避。書きぶりは変えない）） — 対象: scripts/gpt_write.py
+
+仕組み型の用語の前提は『それが無いと何が困るのか』：定義の直前か直後に1文で書き、困りごとより先に計算手順・先行手法との違いを出さない／先行手法は何が困ったかを添える／最初の文に未説明語を置かない（01 成立条件メモ・02 P6・gpt_write 指示5・読み手目線Critic 項目4。層正規化のv30評価から）
+
+レシピhash: `3c395a92e009`
+
+変更されたファイル:
+  - .agent/skills/article-critic/references/reader-critic.md
+  - prompts/01_information_gathering.md
+  - prompts/02_polishing.md
+  - scripts/gpt_write.py
+
+## v30 — 2026-12-06
+
+前提知識なしで読めるように：定義文・最小限の説明・導入の主語を抽象語（AI・機械・システム）にせず運用の形で書く／前提の一言は1回2文まで／数式は言葉の後・記号の意味と1回の計算つき（01・02 P6・gpt_write 指示5,7・読み手目線Critic 項目4。2026-11-30 大本さんとの会議）
+
+レシピhash: `20b34c168ab0`
+
+変更されたファイル:
+  - .agent/skills/article-critic/references/reader-critic.md
+  - prompts/01_information_gathering.md
+  - prompts/02_polishing.md
+  - scripts/gpt_write.py
+
 ## v29 — 2026-11-29
 
 書き上げたあとに GPT へ「平易な表現に書き直して」とだけ頼み、照合をかけ直す工程（Step 9.5・regenerate_gpt 6.2）を入れる

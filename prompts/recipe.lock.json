@@ -1,21 +1,24 @@
 {
-  "version": "v29",
-  "hash": "d6407165483ede84b612dacaa270d6f03e70fdd7839c004924436fbd63689420",
-  "updated_at": "2026-11-29",
-  "note": "書き上げたあとに GPT へ「平易な表現に書き直して」とだけ頼み、照合をかけ直す工程（Step 9.5・regenerate_gpt 6.2）を入れる",
+  "version": "v33",
+  "hash": "ac9ee173eab18982857fd2d7cee6c6394b123b5ab727b43bea7edcc4ac7be5f3",
+  "updated_at": "2026-12-20",
+  "note": "読み手役チェックを2回読みに：読み手役を2回別々に読ませ、両方に出た詰まりだけを直す（novice_read.py --runs 2・05_novice_merge.md）／直すために足す文に、新しい語と台帳外の推論を入れない（P8・Step 9.6）／2回目で足した文が原因の詰まりは、文を足さずに言い換えか削除で直す（2026-12-20 ヒューマン・アウト・オブ・ザ・ループで、同じ記事でも詰まりが9件と11件にぶれ、直した版で足した文が新しい詰まりを生んだことから）",
   "files": {
-    "prompts/01_information_gathering.md": "a9e4290ef9e671d9a4f087b4cead40ecc9f405f6aa08d686c9564878f63188a7",
-    "prompts/02_polishing.md": "7bbc245dfb55e32822ce44061f451972dcb998ff11c7ebd8155ec9581e371589",
+    "prompts/01_information_gathering.md": "34e9af42b323c489acace8a2717b09247a1a76a8785b714c3dc70c487472f76a",
+    "prompts/02_polishing.md": "7c6ca16b0131a6832602873324ab71dc7524d4ed4ad5c13b3619c8ed1de99923",
     "prompts/03_eyecatch.md": "de780c4cbb29feaa1ef6b9e352f00750b229b84385c91cd4acbe7b434b91fedc",
-    ".agent/skills/article-creator/SKILL.md": "d397ac119036f5481972dd7677c7f1d69c75718cfad8ca6afe4d89285364a345",
+    ".agent/skills/article-creator/SKILL.md": "f34489831c9d00bc65860598254f4c9659628fdcd69a42ccefb711574361552e",
     ".agent/skills/article-review/SKILL.md": "a616db92f0f71b895bc935f4a47e35fc7dc72fddfe84c2df29d05d026fd136e1",
     ".agent/skills/article-critic/SKILL.md": "216c7454983ad4d361ded32cdabd2cbf4280060acff49e37a63571652f650c81",
     ".agent/skills/article-critic/references/template-critic.md": "8fdfd854f749edd09320aa5ee206f0c5815fdc83ee563223a16e717b0c8bcbfd",
     ".agent/skills/article-critic/references/style-critic.md": "cb9a70ca002cf00f07e40c3bb7256ec581b54c07b21718adde3f34e312f5979f",
-    ".agent/skills/article-critic/references/reader-critic.md": "8b4e199f215a64ecc4d3b47d06479be43370535c4af7ef182b16f24acb680600",
-    ".agent/skills/article-critic/references/readability-critic.md": "a39ac4d8bc1df65b2a4f8d743c2973d76c1590dcace38aacbf015f15fe8e0df8",
+    ".agent/skills/article-critic/references/reader-critic.md": "e953deab796a8a685cda02a7745541886e5ceb1e40c013d42c05572ffff1ac56",
+    ".agent/skills/article-critic/references/readability-critic.md": "296598c808d60cd3b13b0576739d61f9c4abef4e38c7ddd0bc6edab76bdb4930",
     "CLAUDE.md": "758a1fa0dfc9de0dde6af1f48a1845ef5877cca7b4dd57c2ec9398c303df7a0c",
-    "scripts/gpt_write.py": "8e409609b160bef7f2e43e491b3bee4250b0de8ddf53aa833d5b5b1f6f057906",
-    "scripts/gpt_edit.py": "a80f04cf0f26ebce6aa7d3e1e391a014538c4f3deb71674b9993384691d2b790"
+    "scripts/gpt_write.py": "e1949e8dc6c3df9fd72c5cf3b93cf260b5dff48759a39d4f72fe43a0bee000d4",
+    "scripts/gpt_edit.py": "a80f04cf0f26ebce6aa7d3e1e391a014538c4f3deb71674b9993384691d2b790",
+    "prompts/04_novice_reader.md": "43798a667d663e4205105d0fed11c6ac8e53dd1ab17b03da6f294de2bed50e33",
+    "scripts/novice_read.py": "2bdba33915673279fd05f4b6381ff96f26db57930c9903b766555d4053d5cecf",
+    "prompts/05_novice_merge.md": "456c9bb2672d6257091d9954afb9ef51cebeadb3ed1491cb522c131c6f4aaae5"
   }
 }
