@@ -1,13 +1,13 @@
 {
-  "version": "v33",
-  "hash": "ac9ee173eab18982857fd2d7cee6c6394b123b5ab727b43bea7edcc4ac7be5f3",
+  "version": "v34",
+  "hash": "da699441410797a5aea74d341e6e26d55cb04888f425437a998d4b3498d02e27",
   "updated_at": "2026-12-20",
-  "note": "読み手役チェックを2回読みに：読み手役を2回別々に読ませ、両方に出た詰まりだけを直す（novice_read.py --runs 2・05_novice_merge.md）／直すために足す文に、新しい語と台帳外の推論を入れない（P8・Step 9.6）／2回目で足した文が原因の詰まりは、文を足さずに言い換えか削除で直す（2026-12-20 ヒューマン・アウト・オブ・ザ・ループで、同じ記事でも詰まりが9件と11件にぶれ、直した版で足した文が新しい詰まりを生んだことから）",
+  "note": "読み手役チェックで削る：読み手役に『なくても分かった文』も挙げさせ、2回とも挙がり成立条件メモの条件・境界・通し例・説明の材料を運ばない文を削る／本文の字数をStep 9.6前の1.1倍までに収める／直せる詰まりが0件か前の周から減らなくなるまで周回（最大4周）（2026-12-20 ヒューマン・アウト・オブ・ザ・ループで、詰まりを埋める直しだけでは本文が2周で1.6倍に増えたことから）",
   "files": {
     "prompts/01_information_gathering.md": "34e9af42b323c489acace8a2717b09247a1a76a8785b714c3dc70c487472f76a",
-    "prompts/02_polishing.md": "7c6ca16b0131a6832602873324ab71dc7524d4ed4ad5c13b3619c8ed1de99923",
+    "prompts/02_polishing.md": "cfdbcc1f1d424b6e66d3542bd90517768bfdbda7d0a01cc74fe634d4c105984c",
     "prompts/03_eyecatch.md": "de780c4cbb29feaa1ef6b9e352f00750b229b84385c91cd4acbe7b434b91fedc",
-    ".agent/skills/article-creator/SKILL.md": "f34489831c9d00bc65860598254f4c9659628fdcd69a42ccefb711574361552e",
+    ".agent/skills/article-creator/SKILL.md": "d64a627365dcabd1da602d7a7c8688f383e9e196d2306609a824e4f8ee140a49",
     ".agent/skills/article-review/SKILL.md": "a616db92f0f71b895bc935f4a47e35fc7dc72fddfe84c2df29d05d026fd136e1",
     ".agent/skills/article-critic/SKILL.md": "216c7454983ad4d361ded32cdabd2cbf4280060acff49e37a63571652f650c81",
     ".agent/skills/article-critic/references/template-critic.md": "8fdfd854f749edd09320aa5ee206f0c5815fdc83ee563223a16e717b0c8bcbfd",
@@ -17,8 +17,8 @@
     "CLAUDE.md": "758a1fa0dfc9de0dde6af1f48a1845ef5877cca7b4dd57c2ec9398c303df7a0c",
     "scripts/gpt_write.py": "e1949e8dc6c3df9fd72c5cf3b93cf260b5dff48759a39d4f72fe43a0bee000d4",
     "scripts/gpt_edit.py": "a80f04cf0f26ebce6aa7d3e1e391a014538c4f3deb71674b9993384691d2b790",
-    "prompts/04_novice_reader.md": "43798a667d663e4205105d0fed11c6ac8e53dd1ab17b03da6f294de2bed50e33",
-    "scripts/novice_read.py": "2bdba33915673279fd05f4b6381ff96f26db57930c9903b766555d4053d5cecf",
-    "prompts/05_novice_merge.md": "456c9bb2672d6257091d9954afb9ef51cebeadb3ed1491cb522c131c6f4aaae5"
+    "prompts/04_novice_reader.md": "d443e34162ba909bc778bede884db01f65ad71fb0aa582a2a0c3ed5391257e76",
+    "scripts/novice_read.py": "13c81bde58c86dfe9139b29bb91eb20fb9e2484c2cd669ff6cc58d6603602941",
+    "prompts/05_novice_merge.md": "c5f0d0bdc660f295f4acc0c2a4bce58b1d9a24c940ec48b440d0ed9a679e6fc0"
   }
 }
