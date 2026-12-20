@@ -11,6 +11,9 @@
 .env に OPENAI_API_KEY を置く。キーはこのスクリプトの外に出さない。
 """
 import argparse, json, os, urllib.request
+import sys
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+import token_log
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -28,7 +31,9 @@ def chat(model, messages):
         headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}",
                  "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
-        return json.load(r)["choices"][0]["message"]["content"]
+        res = json.load(r)
+    token_log.record("gpt_write.py", model, res.get("usage"))
+    return res["choices"][0]["message"]["content"]
 
 HEAD1 = """あなたはUX TIMES用語集の執筆者です。
 下の[出典台帳]と[成立条件メモ]は、すでに出典を読んで作成済みのものです。

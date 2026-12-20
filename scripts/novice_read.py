@@ -19,6 +19,8 @@ v33: 読み手役を既定で2回、別々に読ませ、2回とも出た詰ま�
 既定の出力先: pipeline/novice/{用語}.md（同じ用語で2回目を回すと _2 を付けて残す）
 """
 import argparse, json, os, re, sys, urllib.request
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+import token_log
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -40,7 +42,9 @@ def chat(model, text):
         data=json.dumps({"model": model, "messages": [{"role": "user", "content": text}]}).encode(),
         headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
-        return json.load(r)["choices"][0]["message"]["content"]
+        res = json.load(r)
+    token_log.record("novice_read.py", model, res.get("usage"))
+    return res["choices"][0]["message"]["content"]
 
 
 def to_reader_text(md):

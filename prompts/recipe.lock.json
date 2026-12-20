@@ -1,6 +1,6 @@
 {
   "version": "v34",
-  "hash": "da699441410797a5aea74d341e6e26d55cb04888f425437a998d4b3498d02e27",
+  "hash": "e85a6a56cd424101c3c70962bb33e88e8115a0dc728ed8e26302a6846b7c350c",
   "updated_at": "2026-12-20",
   "note": "読み手役チェックで削る：読み手役に『なくても分かった文』も挙げさせ、2回とも挙がり成立条件メモの条件・境界・通し例・説明の材料を運ばない文を削る／本文の字数をStep 9.6前の1.1倍までに収める／直せる詰まりが0件か前の周から減らなくなるまで周回（最大4周）（2026-12-20 ヒューマン・アウト・オブ・ザ・ループで、詰まりを埋める直しだけでは本文が2周で1.6倍に増えたことから）",
   "files": {
@@ -15,10 +15,10 @@
     ".agent/skills/article-critic/references/reader-critic.md": "e953deab796a8a685cda02a7745541886e5ceb1e40c013d42c05572ffff1ac56",
     ".agent/skills/article-critic/references/readability-critic.md": "296598c808d60cd3b13b0576739d61f9c4abef4e38c7ddd0bc6edab76bdb4930",
     "CLAUDE.md": "758a1fa0dfc9de0dde6af1f48a1845ef5877cca7b4dd57c2ec9398c303df7a0c",
-    "scripts/gpt_write.py": "e1949e8dc6c3df9fd72c5cf3b93cf260b5dff48759a39d4f72fe43a0bee000d4",
-    "scripts/gpt_edit.py": "a80f04cf0f26ebce6aa7d3e1e391a014538c4f3deb71674b9993384691d2b790",
+    "scripts/gpt_write.py": "88c63cdd9f9d6d0d439156b0ec1ef815283c6c747a05db2f1c6863d7be6fa97f",
+    "scripts/gpt_edit.py": "9e2016c9ad01c3859f7b69458f49e686771f9f069b756f391b7c34836e92bb40",
     "prompts/04_novice_reader.md": "d443e34162ba909bc778bede884db01f65ad71fb0aa582a2a0c3ed5391257e76",
-    "scripts/novice_read.py": "13c81bde58c86dfe9139b29bb91eb20fb9e2484c2cd669ff6cc58d6603602941",
+    "scripts/novice_read.py": "a90f502be8497e77c6b041939a3de901c863ce69b7d81847d28d759362306e04",
     "prompts/05_novice_merge.md": "c5f0d0bdc660f295f4acc0c2a4bce58b1d9a24c940ec48b440d0ed9a679e6fc0"
   }
 }

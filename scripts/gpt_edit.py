@@ -9,6 +9,8 @@ API（gpt-6.1-sol）では「添削して」だと軽い校正で終わり、「
 使い方: python3 scripts/gpt_edit.py drafts/{用語}.md [--model gpt-6.1-sol] [--out 出力先]（既定は上書き）
 """
 import argparse, json, os, re, sys, urllib.request
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
+import token_log
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -32,7 +34,9 @@ def chat(model, text):
         data=json.dumps({"model": model, "messages": [{"role": "user", "content": text}]}).encode(),
         headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
-        return json.load(r)["choices"][0]["message"]["content"]
+        res = json.load(r)
+    token_log.record("gpt_edit.py", model, res.get("usage"))
+    return res["choices"][0]["message"]["content"]
 
 
 def main():
