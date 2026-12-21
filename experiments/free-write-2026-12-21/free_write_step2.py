@@ -7,12 +7,12 @@ P1〜P8・F1〜F6・字数上限は渡さない。台帳の外を書くことも
 その後 novice_read.py（2回読み＋突き合わせ）で詰まりと削る候補を出し、書き手に自由に直させる。
 止める条件は v34 と同じ（直す詰まり0件か前周から減らない、最大4周）。字数上限は置かない。
 """
-import re, subprocess, sys
+import os, re, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).resolve().parent / "step2"
-TERM = "ヒューマン・アウト・オブ・ザ・ループ"
+OUT = Path(os.environ.get("FW_OUT") or Path(__file__).resolve().parent / "step2")
+TERM = os.environ.get("FW_TERM", "ヒューマン・アウト・オブ・ザ・ループ")
 CLAIMS = (REPO / f"research/{TERM}_claims.md").read_text()
 
 STRUCTURE = """## {用語名}
