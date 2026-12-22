@@ -3,6 +3,17 @@
 記事の書きぶりを決めるプロンプト群（prompts/recipe-manifest.txt）の変更履歴。
 各記事のフロントマター `creator_version` はここの版番号を指す。
 
+## v35 — 2026-12-22
+
+最小限の説明を30〜60字に広げ、型をGoogleのAI概要の定義文にそろえた
+
+レシピhash: `7e63aa444a21`
+
+変更されたファイル:
+  - CLAUDE.md
+  - prompts/01_information_gathering.md
+  - prompts/02_polishing.md
+
 ## v34 — 2026-12-20
 
 - 2026-12-20 版を据え置いたまま lock を更新（GPT の使用トークンを logs/token-usage.tsv に残す（token_log.py。書きぶりは変えない）） — 対象: scripts/gpt_edit.py, scripts/gpt_write.py, scripts/novice_read.py
