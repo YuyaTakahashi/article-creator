@@ -1,6 +1,6 @@
 # テンプレ準拠Critic
 
-UX TIMES（https://uxdaystokyo.com/articles/glossary/）の用語集記事フォーマットへの構造遵守を評価する。article-creator のテンプレート（SKILL.md Step 6 参照）に対する「形」の側の品質ゲートとして動く。
+UX TIMES（https://uxdaystokyo.com/articles/glossary/）の用語集記事フォーマットへの構造遵守を評価する。article-creator のテンプレート（prompts/02_polishing.md の記事構成フォーマット）に対する「形」の側の品質ゲートとして動く。
 
 ## 評価軸の意図
 
@@ -20,9 +20,9 @@ UX TIMES（https://uxdaystokyo.com/articles/glossary/）の用語集記事フォ
 
 ### 2. 最小限の説明（文字数・位置・excerpt一致）
 
-フロントマター直下に `## 最小限の説明` セクションがあり、本文が20〜35文字に収まり、`-- wp分割ライン--` の**前**に位置し、`excerpt` フロントマターと**完全一致**しているか。
+フロントマター直下に `## 最小限の説明` セクションがあり、本文が30〜60文字に収まり、`-- wp分割ライン--` の**前**に位置し、`excerpt` フロントマターと**完全一致**しているか。
 
-- 3点：20〜35文字、位置正、excerpt完全一致
+- 3点：30〜60文字、位置正、excerpt完全一致
 - 2点：文字数オーバー（〜45文字程度）or excerpt と微妙にずれる（句読点違い・全半角ブレ）
 - 1点：見出しがない／50文字超／位置が分割ラインの後ろ／excerptと別文
 

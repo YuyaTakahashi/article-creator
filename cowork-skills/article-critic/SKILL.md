@@ -1,6 +1,6 @@
 ---
 name: article-critic
-description: article-creatorが生成・リライトした記事を、テンプレ準拠Critic（UX TIMES用語集形式の構造遵守）・文章スタイルCritic（体言止め禁止・行為者が消える受動態の回避・主語明示・漢語の名詞の連なり・場面から入っているか）・読み手目線Critic（difficulty/itパラメータ整合・専門用語の言い換え・具体性・冗長性）・読みやすさCritic（本多勝一『日本語の作文技術』軸：一文の長さ・修飾語順序・読点・接続詞・語の経済性）の4軸でレビューするスキル。以下のすべてで必ず使用する - article-creatorのStep 3末尾（リライト後のセルフチェック時）、article-creatorのStep 6直前（MDファイル保存前の最終ゲート）、yuyaから「この記事をCriticかけて」「記事レビューして」「品質チェックして」と明示的に依頼されたとき。各Criticは5項目×3点のルーブリックで評価し、合計11点以上で通過する（4軸AND判定）。10点以下のCriticがあれば呼び出し元エージェント（article-creator）に再生成を指示し、最大2回まで往復する。3回目で通過しない場合は「要人間判断」フラグつきで通過させる。スコアと判定はAGENT_REPORTS/article-critic-logs/にJSONで残し、将来のリグレッションデータとして蓄積する。yuyaのレビュー負荷を下げ、UX TIMESに投稿する前の品質ゲートとして機能する。article-creatorと併せて常にこのCriticを通す前提で動かす。
+description: article-creatorが生成・リライトした記事を、テンプレ準拠Critic（UX TIMES用語集形式の構造遵守）・文章スタイルCritic（体言止め禁止・行為者が消える受動態の回避・主語明示・漢語の名詞の連なり・場面から入っているか）・読み手目線Critic（difficulty/itパラメータ整合・専門用語の言い換え・具体性・冗長性）・読みやすさCritic（本多勝一『日本語の作文技術』軸：一文の長さ・修飾語順序・読点・接続詞・語の経済性）の4軸でレビューするスキル。以下のすべてで必ず使用する - article-creatorのStep 5.5（リライト後）、article-creatorのStep 8.5（MDファイル保存前の最終ゲート）、yuyaから「この記事をCriticかけて」「記事レビューして」「品質チェックして」と明示的に依頼されたとき。各Criticは5項目×3点のルーブリックで評価し、合計11点以上で通過する（4軸AND判定）。10点以下のCriticがあれば呼び出し元エージェント（article-creator）に再生成を指示し、最大2回まで往復する。2回再生成しても通過しない場合は「要人間判断（escalate）」を返し、呼び出し元はDoc化・用語DB反映に進まない。スコアと判定はAGENT_REPORTS/article-critic-logs/にJSONで残し、将来のリグレッションデータとして蓄積する。yuyaのレビュー負荷を下げ、UX TIMESに投稿する前の品質ゲートとして機能する。article-creatorと併せて常にこのCriticを通す前提で動かす。
 ---
 
 # article-critic スキル
@@ -19,7 +19,7 @@ agent-critic（PRD・ロードマップ等の判断系成果物用）と同じ�
 
 article-criticは常に4軸すべてを評価する（AND判定）。途中で1軸でも10点以下なら、残り軸の評価は行わずに「再生成」判定を返してよい（短絡評価）。4軸すべて11点以上で初めて「通過」を返す。
 
-4つのCriticは次のとおり。それぞれ詳細な5項目ルーブリックは references/{name}-critic.md を Read で読み込んで評価する。
+4つのCriticは次のとおり。それぞれ詳細な5項目ルーブリックは references/{name}-critic.md を読み込んで評価する。ルーブリックの正本は、ユーザーのMacにある `/Users/takahashi_yuya/.claude/skills/article-critic/references/{name}-critic.md` で、article-creator のレシピ版はこのファイルを数えている。Cowork など別の場所で動くときは、Desktop Commander の read_file でこの正本を読む。正本が読めないときだけ同梱の references/ を使い、ログの comment に「同梱版のルーブリックで評価」と書く。
 
 **テンプレ準拠Critic** — UX TIMES用語集記事の構造遵守を問う。タイトル形式・最小限の説明の文字数と位置・H2の並び・禁止見出しの不在・導入リード文の形式。詳細は `references/template-critic.md` を読む。
 
@@ -122,4 +122,4 @@ comment: "{任意の総評}"
 
 **ルーブリック詳細は references/ 側に書く**。SKILL.mdは「どの軸を呼ぶか・閾値・ログ形式」だけに留め、具体的なチェック観点は references/{name}-critic.md に分離する。これによりUX TIMESの編集ガイドライン変更やyuyaのスタイル更新を取り込みやすくする。
 
-**ファクトチェックはこのCriticの責任ではない**。事実誤りの検出と修正は article-creator の Step 4「ファクトチェックと自動修正」で済ませる前提。記事Criticは「テンプレ・文章・読み手目線」の3軸だけを見る。
+**ファクトチェックはこのCriticの責任ではない**。事実誤りの検出と修正は article-creator の Step 6（出典台帳と成立条件での照合）が担う。記事Criticは「テンプレ・文章・読み手目線・読みやすさ」の4軸だけを見る。

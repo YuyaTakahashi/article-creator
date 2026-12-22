@@ -3,6 +3,130 @@
 記事の書きぶりを決めるプロンプト群（prompts/recipe-manifest.txt）の変更履歴。
 各記事のフロントマター `creator_version` はここの版番号を指す。
 
+## v35 — 2026-12-22
+
+最小限の説明を30〜60字に広げ、型をGoogleのAI概要の定義文にそろえた
+
+レシピhash: `7e63aa444a21`
+
+変更されたファイル:
+  - CLAUDE.md
+  - prompts/01_information_gathering.md
+  - prompts/02_polishing.md
+
+## v34 — 2026-12-20
+
+- 2026-12-20 版を据え置いたまま lock を更新（GPT の使用トークンを logs/token-usage.tsv に残す（token_log.py。書きぶりは変えない）） — 対象: scripts/gpt_edit.py, scripts/gpt_write.py, scripts/novice_read.py
+
+読み手役チェックで削る：読み手役に『なくても分かった文』も挙げさせ、2回とも挙がり成立条件メモの条件・境界・通し例・説明の材料を運ばない文を削る／本文の字数をStep 9.6前の1.1倍までに収める／直せる詰まりが0件か前の周から減らなくなるまで周回（最大4周）（2026-12-20 ヒューマン・アウト・オブ・ザ・ループで、詰まりを埋める直しだけでは本文が2周で1.6倍に増えたことから）
+
+レシピhash: `da6994414107`
+
+変更されたファイル:
+  - .agent/skills/article-creator/SKILL.md
+  - prompts/02_polishing.md
+  - prompts/04_novice_reader.md
+  - prompts/05_novice_merge.md
+  - scripts/novice_read.py
+
+## v33 — 2026-12-20
+
+読み手役チェックを2回読みに：読み手役を2回別々に読ませ、両方に出た詰まりだけを直す（novice_read.py --runs 2・05_novice_merge.md）／直すために足す文に、新しい語と台帳外の推論を入れない（P8・Step 9.6）／2回目で足した文が原因の詰まりは、文を足さずに言い換えか削除で直す（2026-12-20 ヒューマン・アウト・オブ・ザ・ループで、同じ記事でも詰まりが9件と11件にぶれ、直した版で足した文が新しい詰まりを生んだことから）
+
+レシピhash: `ac9ee173eab1`
+
+変更されたファイル:
+  - .agent/skills/article-creator/SKILL.md
+  - prompts/02_polishing.md
+  - prompts/05_novice_merge.md（レシピに追加）
+  - scripts/novice_read.py
+
+## v32 — 2026-12-13
+
+わかりやすい方に倒す：優先順位で『一読で分かり要点が残る』を範囲より上に／基礎事実の前提と断った単純化は台帳外でも可／まとめ（要点の再提示）を解禁し照合・Criticで削らない／新原則P8（前提を先に・中の物は動きで・前の言葉でつなぐ・具体→抽象・名前は後で・到達点・誤解の先回り・対比1行・根拠は主役から外す）／生成後に前提知識ゼロの読み手役（GPT）が詰まりを挙げるStep 9.6とnovice_read.pyを追加（2026-12-13 yuyaの指摘から）
+
+レシピhash: `8a5eefa066cc`
+
+変更されたファイル:
+  - .agent/skills/article-creator/SKILL.md
+  - .agent/skills/article-critic/references/readability-critic.md
+  - .agent/skills/article-critic/references/reader-critic.md
+  - prompts/02_polishing.md
+  - prompts/04_novice_reader.md（レシピに追加）
+  - scripts/gpt_write.py
+  - scripts/novice_read.py（レシピに追加）
+
+## v31 — 2026-12-06
+
+- 2026-12-06 版を据え置いたまま lock を更新（gpt_write.py に文字コード宣言を追加（Python 3.9 の長い行の誤判定を回避。書きぶりは変えない）） — 対象: scripts/gpt_write.py
+
+仕組み型の用語の前提は『それが無いと何が困るのか』：定義の直前か直後に1文で書き、困りごとより先に計算手順・先行手法との違いを出さない／先行手法は何が困ったかを添える／最初の文に未説明語を置かない（01 成立条件メモ・02 P6・gpt_write 指示5・読み手目線Critic 項目4。層正規化のv30評価から）
+
+レシピhash: `3c395a92e009`
+
+変更されたファイル:
+  - .agent/skills/article-critic/references/reader-critic.md
+  - prompts/01_information_gathering.md
+  - prompts/02_polishing.md
+  - scripts/gpt_write.py
+
+## v30 — 2026-12-06
+
+前提知識なしで読めるように：定義文・最小限の説明・導入の主語を抽象語（AI・機械・システム）にせず運用の形で書く／前提の一言は1回2文まで／数式は言葉の後・記号の意味と1回の計算つき（01・02 P6・gpt_write 指示5,7・読み手目線Critic 項目4。2026-11-30 大本さんとの会議）
+
+レシピhash: `20b34c168ab0`
+
+変更されたファイル:
+  - .agent/skills/article-critic/references/reader-critic.md
+  - prompts/01_information_gathering.md
+  - prompts/02_polishing.md
+  - scripts/gpt_write.py
+
+## v29 — 2026-11-29
+
+書き上げたあとに GPT へ「平易な表現に書き直して」とだけ頼み、照合をかけ直す工程（Step 9.5・regenerate_gpt 6.2）を入れる
+
+レシピhash: `d6407165483e`
+
+変更されたファイル:
+  - .agent/skills/article-creator/SKILL.md
+  - scripts/gpt_edit.py（レシピに追加）
+
+## v28 — 2026-11-29
+
+言い換えの厳格モードを外す：日常で目にする語と主題に含まれる語は言い換えない（01・02 P6・gpt_write 指示6・読み手目線Critic 項目3）
+
+レシピhash: `79389b08e025`
+
+変更されたファイル:
+  - .agent/skills/article-critic/references/reader-critic.md
+  - prompts/01_information_gathering.md
+  - prompts/02_polishing.md
+  - scripts/gpt_write.py
+
+## v27 — 2026-11-29
+
+- 2026-11-29 版を据え置いたまま lock を更新（不具合の掃除（Critic判定の穴・escalate統一・difficulty既定0.3・古い参照・Step 0のWPアクセス削除）と gpt_write.py をレシピ構成に追加（書きぶりは変えない）） — 対象: .agent/skills/article-creator/SKILL.md, .agent/skills/article-critic/SKILL.md, .agent/skills/article-critic/references/reader-critic.md, .agent/skills/article-critic/references/template-critic.md, scripts/gpt_write.py（レシピに追加）
+
+- 2026-11-29 版を据え置いたまま lock を更新（article-critic が Mac の正本ルーブリックを読むようにした（書きぶりは変えない）） — 対象: .agent/skills/article-critic/SKILL.md
+
+見出しの定型禁止・定義文の型・情緒表現の禁止をゆるめ、主語の採点を2通りに読める文に絞る
+
+レシピhash: `e5a594ed486d`
+
+変更されたファイル:
+  - .agent/skills/article-critic/references/style-critic.md
+  - prompts/02_polishing.md
+
+## v26 — 2026-11-03
+
+02の『特定企業名を書かない』が台帳の事例企業まで消していたため、対象を書き手の会社に限定
+
+レシピhash: `0106aaa70d50`
+
+変更されたファイル:
+  - prompts/02_polishing.md
+
 ## v25 — 2026-11-03
 
 v24の作例ルールで固有名詞の匿名化と断り書きの乱発が起きたため、台帳の固有名詞は名前のまま・作例の断りは1回までと明記

@@ -1,0 +1,4 @@
+saved: pipeline/gpt/層正規化_turn1.md, pipeline/gpt/層正規化_turn2.md (model=gpt-6.1-sol)
+saved: pipeline/gpt/層正規化_turn3_gpt-6.1-sol.md (model=gpt-6.1-sol)
+saved: pipeline/gpt/層正規化_meta.json (english=Layer Normalization)
+添削した: experiments/premise-2026-12-06/layernorm/v31.md（model=gpt-6.1-sol）

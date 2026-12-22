@@ -1,0 +1,13 @@
+C30	NG	we hypothesize that re-centering invariance in LayerNorm is dispensable.
+C37	NG	works just like a batch norm, only that it is applied to one observation at a time.
+C38	NG	ignoring \epsilon, the output of the layer normalization is scale independent.
+C39	NG	it does not depend on the minibatch size. / It is also independent of whether we are in training or test regime.
+C40	CALC	
+C54	NG	ミニバッチ学習: データを小さなグループ(ミニバッチ)に分けて処理する方法で、計算効率と精度のバランスを取ります。
+---
+CALC=1	NG=5	OK=52
+
+# 進行役の補足（原文を直接確認した結果）
+- C30: 原文は "we hypothesize that re-centering invariance in LayerNorm is dispensable and propose ..."。引用末尾のピリオドだけが原文にない。軽微。
+- C37/C38/C39: 現在の d2l ページ（sources/d2l_bn.txt）に引用文が存在しない。近い内容は 2798行目付近「Because no other example enters the computation, layer normalization behaves identically at every batch size and in both training and prediction modes, requiring no running statistics at all.」。C38（何倍しても変わらない）に当たる記述は現ページに無い。
+- C54: URL は 404 ページ（sources/weel_batch.txt）。引用は原文で確認できない。

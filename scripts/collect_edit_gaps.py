@@ -137,12 +137,37 @@ def mark_checked(row_no, value):
         capture_output=True, text=True)
 
 
-def find_baseline(term):
-    hits = sorted((BASE / "drafts" / "_baseline").glob(f"{term}_*.md"))
-    if hits:
-        return hits[-1], "baseline"
-    p = BASE / "drafts" / f"{term}.md"
-    return (p, "drafts") if p.exists() else (None, None)
+def term_keys(term):
+    """用語DBの名前と、末尾の括弧つき英語名を外した名前の両方で探す。"""
+    keys = [term]
+    bare = re.sub(r"\s*[（(][^（）()]*[）)]\s*$", "", term).strip()
+    if bare and bare != term:
+        keys.append(bare)
+    return keys
+
+
+def version_key(path, key):
+    m = re.match(rf"{re.escape(key)}_v(\d+)", path.name)
+    return (int(m.group(1)) if m else -1, path.stat().st_mtime)
+
+
+def find_baseline(term, version=""):
+    for key in term_keys(term):
+        hits = list((BASE / "drafts" / "_baseline").glob(f"{key}_*.md"))
+        if hits:
+            if version:
+                exact = BASE / "drafts" / "_baseline" / f"{key}_{version}.md"
+                if exact.exists():
+                    return exact, "baseline"
+                same = [h for h in hits if re.match(rf"{re.escape(key)}_{re.escape(version)}(?![0-9])", h.name)]
+                if same:
+                    return max(same, key=lambda h: h.stat().st_mtime), "baseline"
+            return max(hits, key=lambda h: version_key(h, key)), "baseline"
+    for key in term_keys(term):
+        p = BASE / "drafts" / f"{key}.md"
+        if p.exists():
+            return p, "drafts"
+    return None, None
 
 
 def build_report(gid, term, version, src_label, src_path, wp_link, wp_modified, before, after):
@@ -234,7 +259,7 @@ def main():
     total_changed = 0
     for row_no, r in targets:
         gid, term, wp_id, version = g(r, 0), g(r, 1), g(r, 16), g(r, 18)
-        src_path, src_label = find_baseline(term)
+        src_path, src_label = find_baseline(term, version)
         if not src_path:
             print(f"  {gid} {term}: 初稿が見つからない（drafts/{term}.md が無い）→ 飛ばす")
             continue

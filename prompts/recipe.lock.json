@@ -1,19 +1,24 @@
 {
-  "version": "v25",
-  "hash": "b7ca5b9c0e7ff063fcf126127376f7438d920132f159efcf1c3e550710a2fed5",
-  "updated_at": "2026-11-03",
-  "note": "v24の作例ルールで固有名詞の匿名化と断り書きの乱発が起きたため、台帳の固有名詞は名前のまま・作例の断りは1回までと明記",
+  "version": "v35",
+  "hash": "7e63aa444a213062b010e6bd7a8568556f4897725cc16a850108d600f0ac48b6",
+  "updated_at": "2026-12-22",
+  "note": "最小限の説明を30〜60字に広げ、型をGoogleのAI概要の定義文にそろえた",
   "files": {
-    "prompts/01_information_gathering.md": "9a2ef9f55be437841d3959a55c781e6a3187d65ed0f8ccf9039dcc218d2fc034",
-    "prompts/02_polishing.md": "2085fb47fbd08e1dc0d2a7aee4f2e4de69c8f05586b2919591d05a687ff92c1e",
+    "prompts/01_information_gathering.md": "05fc8a8fafedf93fe7b3338a554c65415166eb792db59e203e57f09641a39bcf",
+    "prompts/02_polishing.md": "6aa1301090925a1e71dd2a17c655df8f0cce28f481e92705ecd66b3e388996e1",
     "prompts/03_eyecatch.md": "de780c4cbb29feaa1ef6b9e352f00750b229b84385c91cd4acbe7b434b91fedc",
-    ".agent/skills/article-creator/SKILL.md": "268246d91e5ebccd098d61c528f7ceb1020359a871ebac074de472a458e5ce56",
+    ".agent/skills/article-creator/SKILL.md": "d64a627365dcabd1da602d7a7c8688f383e9e196d2306609a824e4f8ee140a49",
     ".agent/skills/article-review/SKILL.md": "a616db92f0f71b895bc935f4a47e35fc7dc72fddfe84c2df29d05d026fd136e1",
-    ".agent/skills/article-critic/SKILL.md": "edc21941394515caada585d3b575bc456e06671adc38c81de727f0ce6a9ca468",
-    ".agent/skills/article-critic/references/template-critic.md": "d1e4ae471f4a55a62726d7e47c6a6fb0d5bd95955e933441fa984996401b195a",
-    ".agent/skills/article-critic/references/style-critic.md": "70102d402c3466849de88dd84d2a2455d3124aaaf1ac157d9ee77306aee04fb0",
-    ".agent/skills/article-critic/references/reader-critic.md": "6cb8e089f1fd89f3756e5d446ab1b7c54934605361e5e231b241e36e50f6774d",
-    ".agent/skills/article-critic/references/readability-critic.md": "a39ac4d8bc1df65b2a4f8d743c2973d76c1590dcace38aacbf015f15fe8e0df8",
-    "CLAUDE.md": "758a1fa0dfc9de0dde6af1f48a1845ef5877cca7b4dd57c2ec9398c303df7a0c"
+    ".agent/skills/article-critic/SKILL.md": "216c7454983ad4d361ded32cdabd2cbf4280060acff49e37a63571652f650c81",
+    ".agent/skills/article-critic/references/template-critic.md": "8fdfd854f749edd09320aa5ee206f0c5815fdc83ee563223a16e717b0c8bcbfd",
+    ".agent/skills/article-critic/references/style-critic.md": "cb9a70ca002cf00f07e40c3bb7256ec581b54c07b21718adde3f34e312f5979f",
+    ".agent/skills/article-critic/references/reader-critic.md": "e953deab796a8a685cda02a7745541886e5ceb1e40c013d42c05572ffff1ac56",
+    ".agent/skills/article-critic/references/readability-critic.md": "296598c808d60cd3b13b0576739d61f9c4abef4e38c7ddd0bc6edab76bdb4930",
+    "CLAUDE.md": "442e321a140217e4fa0e7a88b9f0594774b51050ab8898f73470a51a276c7891",
+    "scripts/gpt_write.py": "88c63cdd9f9d6d0d439156b0ec1ef815283c6c747a05db2f1c6863d7be6fa97f",
+    "scripts/gpt_edit.py": "9e2016c9ad01c3859f7b69458f49e686771f9f069b756f391b7c34836e92bb40",
+    "prompts/04_novice_reader.md": "d443e34162ba909bc778bede884db01f65ad71fb0aa582a2a0c3ed5391257e76",
+    "scripts/novice_read.py": "a90f502be8497e77c6b041939a3de901c863ce69b7d81847d28d759362306e04",
+    "prompts/05_novice_merge.md": "c5f0d0bdc660f295f4acc0c2a4bce58b1d9a24c940ec48b440d0ed9a679e6fc0"
   }
 }
