@@ -11,3 +11,6 @@ pipeline/gas/
 # Python のキャッシュ
 __pycache__/
 *.pyc
+
+# 関門の結果（check_gates.py）
+pipeline/gates/

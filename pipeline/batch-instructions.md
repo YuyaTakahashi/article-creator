@@ -14,7 +14,7 @@
             │ 提案中の行を処理順に取得（承認チェックは廃止）
             ▼
 [生成]   Coworkバッチ（yuyaのMac・スケジュールタスク）
-         article-creator無人モード → critic → article-review自動推敲
+         article-creator無人モード（関門の確認まで） → article-review自動推敲
             │ drafts/{topic}.md 保存（アーカイブ兼WP投稿素材）
             ▼
 [レビュー] Googleドキュメント（フォルダ「記事ドラフト」）
@@ -67,10 +67,10 @@ article-creator の Step 1〜6 を以下の差分つきで実行する：
 - 対話質問（AskUserQuestion）は一切行わない。topic=シートの用語、context=補足・文脈、difficulty/it=0.3
 - Step 0-b のディープリサーチ（NotebookLM/Chrome）は無人実行では壊れやすいため、**WebSearchによるソース収集で代替**する。重要用語は後から手動でディープリサーチつき再生成できる
 - WP重複チェックで既存記事が見つかったら、生成せず**ステータス=見送り**＋備考に既存記事URLを書いて次へ進む
-- article-critic の往復（Step 5.5 と Step 8.5）を内部で完結させる。critic は形式だけを見るゲートである
-- Step 4 で出典台帳 `research/{topic}_claims.md` と成立条件メモ `research/{topic}_conditions.md` を必ず作り、Step 6 の照合（台帳に無い事実文の削除・条件を満たさない例の差し替え）を省略しない。事実と用語の範囲を止めるゲートはここにしかない
+- article-critic は通さない。代わりに Step 9.7 で `python3 scripts/check_gates.py` を必ず通す（必須の不合格はすべて直し、直す候補は1周だけ直す）。必須の不合格が残るか、確認できなかったときは、Doc化せず記録する。
+- Step 4 で出典台帳 `research/{topic}_claims.md` と成立条件メモ `research/{topic}_conditions.md` を必ず作り、Step 6 の照合（台帳に無い事実文の削除・条件を満たさない例の差し替え）を省略しない。事実と用語の範囲を止めるゲートはここにしかない（Step 9.7 は見ない）
 - **`reviewed_at` は付与しない。** これは article-review を実際に通した証跡であり、`scripts/mark_reviewed.py` だけが刻む。生成段で書くと、推敲していない記事が投稿ゲートを通ってしまう
-- critic が escalate になった記事は**Doc化せず**、yuyaへの報告にのみ出す
+- 必須の不合格が残った記事は**Doc化せず**、yuyaへの報告にのみ出す
 
 `drafts/{topic}.md` への保存は従来どおり行う（フロントマター・アイキャッチプロンプトはWP投稿時に使うため、MDが正式なアーカイブとなる）。
 

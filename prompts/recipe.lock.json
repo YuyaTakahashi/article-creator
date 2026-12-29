@@ -1,13 +1,13 @@
 {
-  "version": "v35",
-  "hash": "7e63aa444a213062b010e6bd7a8568556f4897725cc16a850108d600f0ac48b6",
-  "updated_at": "2026-12-22",
-  "note": "最小限の説明を30〜60字に広げ、型をGoogleのAI概要の定義文にそろえた",
+  "version": "v36",
+  "hash": "da2dcdf42b696ffcaac1e879404a744c4cb8be9943cf244fe989658422d34b07",
+  "updated_at": "2026-12-29",
+  "note": "article-critic の採点をやめ、必須項目の合否と直す候補の一覧（check_gates.py・06_gates.json）を Step 9.7 に入れた。最小限の説明の字数の書き残し（20〜35字）も30〜60字に直した",
   "files": {
     "prompts/01_information_gathering.md": "05fc8a8fafedf93fe7b3338a554c65415166eb792db59e203e57f09641a39bcf",
     "prompts/02_polishing.md": "6aa1301090925a1e71dd2a17c655df8f0cce28f481e92705ecd66b3e388996e1",
     "prompts/03_eyecatch.md": "de780c4cbb29feaa1ef6b9e352f00750b229b84385c91cd4acbe7b434b91fedc",
-    ".agent/skills/article-creator/SKILL.md": "d64a627365dcabd1da602d7a7c8688f383e9e196d2306609a824e4f8ee140a49",
+    ".agent/skills/article-creator/SKILL.md": "50ad6777a148e7cd4d365f246912923ec389f0a66c4dea778cf9d611bd386ac5",
     ".agent/skills/article-review/SKILL.md": "a616db92f0f71b895bc935f4a47e35fc7dc72fddfe84c2df29d05d026fd136e1",
     ".agent/skills/article-critic/SKILL.md": "216c7454983ad4d361ded32cdabd2cbf4280060acff49e37a63571652f650c81",
     ".agent/skills/article-critic/references/template-critic.md": "8fdfd854f749edd09320aa5ee206f0c5815fdc83ee563223a16e717b0c8bcbfd",
@@ -19,6 +19,8 @@
     "scripts/gpt_edit.py": "9e2016c9ad01c3859f7b69458f49e686771f9f069b756f391b7c34836e92bb40",
     "prompts/04_novice_reader.md": "d443e34162ba909bc778bede884db01f65ad71fb0aa582a2a0c3ed5391257e76",
     "scripts/novice_read.py": "a90f502be8497e77c6b041939a3de901c863ce69b7d81847d28d759362306e04",
-    "prompts/05_novice_merge.md": "c5f0d0bdc660f295f4acc0c2a4bce58b1d9a24c940ec48b440d0ed9a679e6fc0"
+    "prompts/05_novice_merge.md": "c5f0d0bdc660f295f4acc0c2a4bce58b1d9a24c940ec48b440d0ed9a679e6fc0",
+    "prompts/06_gates.json": "386d5889eaa1db80f228f9f58ebcc7354051e740b5c322bb020cddd76732695e",
+    "scripts/check_gates.py": "4f687adc110a1c99a5adcf9820aeee9107761d9a5cee8493fbb45880fbe80ce8"
   }
 }

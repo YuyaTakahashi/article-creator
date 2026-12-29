@@ -158,25 +158,25 @@ def save_baseline(md_path, term, version):
     return dest.relative_to(BASE)
 
 
-CRITIC_LOG_DIR = Path.home() / "workspace" / "agentic-solution" / "AGENT_REPORTS" / "article-critic-logs"
+def warn_if_gates_skipped(path):
+    """関門（scripts/check_gates.py）を今の本文で通していなければ警告する。
 
-
-def warn_if_critic_skipped(term):
-    """article-critic を通した痕跡が無ければ警告する。
-
-    critic は article-creator の Step 5.5 / 8.5 で必ず通す取り決めだが、LLM が黙って
-    飛ばしても記事は出来てしまう（2026-08-31 の生成で実際に起きた）。ログの有無を
-    ここで見ておけば、冗長さのゲートが働かないまま用語DBに載った記事に気づける。
+    Step 9.7 で必ず通す取り決めだが、LLM が黙って飛ばしても記事は出来てしまう。
+    結果に残した本文の指紋と今の本文を比べ、通していない・通したあとに直した・不合格のまま、を知らせる。
     """
-    today = date.today().isoformat()
-    day_dir = CRITIC_LOG_DIR / today
-    logs = sorted(day_dir.glob("*.json")) if day_dir.exists() else []
-    if logs:
-        return
-    print("警告: article-critic の当日ログが見つからない "
-          f"（{day_dir}）。", file=sys.stderr)
-    print(f'  「{term}」の生成で品質ゲート（Step 5.5 / 8.5）を飛ばした可能性がある。'
-          " 冗長さ・繰り返しの確認をしていないまま登録される。", file=sys.stderr)
+    from check_gates import content_hash
+    p = BASE / "pipeline/gates" / f"{path.stem}.json"
+    if not p.exists():
+        msg = "関門を通した記録が無い"
+    else:
+        r = json.loads(p.read_text(encoding="utf-8"))
+        if r["hash"] != content_hash(path.read_text(encoding="utf-8")):
+            msg = "関門を通したあとに本文が変わっている"
+        elif not r["pass"]:
+            msg = f"必須の項目が不合格のまま（{'・'.join(r['failed'])}）"
+        else:
+            return
+    print(f'警告: {msg}。確かめる: python3 scripts/check_gates.py "drafts/{path.name}"', file=sys.stderr)
 
 
 def main():
@@ -223,7 +223,7 @@ def main():
     body_now = refresh_portraits(path, args.dry_run, args.no_fetch_portraits)
     fm = read_frontmatter(path)
     term = args.term or path.stem
-    warn_if_critic_skipped(term)
+    warn_if_gates_skipped(path)
     stamped = fm.get("creator_version", "")
     if not stamped:
         print("警告: レシピ版が刻まれていない。先に stamp_version.py を実行しておくこと", file=sys.stderr)
