@@ -3,6 +3,17 @@
 記事の書きぶりを決めるプロンプト群（prompts/recipe-manifest.txt）の変更履歴。
 各記事のフロントマター `creator_version` はここの版番号を指す。
 
+## v36 — 2026-12-29
+
+article-critic の採点をやめ、必須項目の合否と直す候補の一覧（check_gates.py・06_gates.json）を Step 9.7 に入れた。最小限の説明の字数の書き残し（20〜35字）も30〜60字に直した
+
+レシピhash: `798ae4d57e34`
+
+変更されたファイル:
+  - .agent/skills/article-creator/SKILL.md
+  - prompts/06_gates.json（レシピに追加）
+  - scripts/check_gates.py（レシピに追加）
+
 ## v35 — 2026-12-22
 
 最小限の説明を30〜60字に広げ、型をGoogleのAI概要の定義文にそろえた

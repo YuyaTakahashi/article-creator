@@ -33,3 +33,5 @@ scripts/gpt_edit.py
 prompts/04_novice_reader.md
 scripts/novice_read.py
 prompts/05_novice_merge.md
+prompts/06_gates.json
+scripts/check_gates.py

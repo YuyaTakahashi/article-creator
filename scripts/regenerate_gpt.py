@@ -10,7 +10,7 @@ GPT で書き直しても Doc を作り直さないと、レビューする Doc 
     python3 scripts/regenerate_gpt.py "勾配消失・勾配爆発"
     python3 scripts/regenerate_gpt.py "勾配消失・勾配爆発" --id G-094     行を明示する
     python3 scripts/regenerate_gpt.py "勾配消失・勾配爆発" --skip-gpt     pipeline/gpt の既存 turn3 を使う
-    python3 scripts/regenerate_gpt.py "勾配消失・勾配爆発" --skip-critic
+    python3 scripts/regenerate_gpt.py "勾配消失・勾配爆発" --with-critic
 
 工程:
   1. 用語DBで行を特定し、前の版の Doc URL とレシピ版を控える
@@ -18,7 +18,7 @@ GPT で書き直しても Doc を作り直さないと、レビューする Doc 
   3. turn3 を drafts/{用語}.md の本文にし、フロントマター（excerpt・english・writer_model 等）を更新する
   4. 挿絵の計画（drafts/{slug}-images.json）の見出しを、新しい本文の同じ位置の見出しに付け替える
   5. stamp_version.py でレシピ版を刻む
-  6. article-critic を claude -p で通す（判定はログに残し、Doc化は止めない）
+  6. 関門と直す候補を scripts/check_gates.py で出す（結果は pipeline/gates/ に残し、Doc化は止めない。--with-critic で以前の採点も回す）
   6.5 前の版の肖像を引き継ぎ、語源・提唱者の人物の肖像を Wikipedia から足す（fetch_portraits.py）
   7. make_doc_md.py → Drive にMDを上げて Google ドキュメントに変換 → 元のMDはゴミ箱へ
   8. doc_images.py send で、アイキャッチ候補と挿絵を新しい Doc に入れる
@@ -391,7 +391,8 @@ def main():
     ap.add_argument("--difficulty", default="0.3")
     ap.add_argument("--it", default="0.3")
     ap.add_argument("--skip-gpt", action="store_true", help="pipeline/gpt にある既存の turn3 を使う")
-    ap.add_argument("--skip-critic", action="store_true")
+    ap.add_argument("--with-critic", action="store_true", help="以前の article-critic の採点と部分修正も回す（既定は回さない）")
+    ap.add_argument("--skip-critic", action="store_true", help="互換のために残している。既定で回さないので効果は無い")
     ap.add_argument("--skip-plain", action="store_true", help="GPT の平易化と照合のかけ直しを省く")
     a = ap.parse_args()
 
@@ -434,9 +435,8 @@ def main():
     run(["python3", "scripts/stamp_version.py", str(md.relative_to(REPO))])
 
     # 6. Critic → 指摘の部分修正 → 再評価のループ（結果に関わらず Doc化は止めない）
-    critic = "CRITIC: 省略（--skip-critic）" if a.skip_critic else \
-        critic_loop(a.topic, md, slug, a.model, a.difficulty, a.it)
-    print(critic)
+    if a.with_critic:
+        print(critic_loop(a.topic, md, slug, a.model, a.difficulty, a.it))
     # 6.2 GPT に「平易な表現に書き直して」とだけ頼み、Step 6 の照合をかけ直す（v29）
     if a.skip_plain:
         print("PLAIN: 省略（--skip-plain）")
@@ -456,6 +456,11 @@ def main():
     if new != cur:
         md.write_text(new, encoding="utf-8")
 
+    # 6.5 関門と直す候補（v36）。ここでは直さず、結果を残して人に知らせる（結果に関わらず Doc化は止めない）
+    g = subprocess.run(["python3", "scripts/check_gates.py", str(md.relative_to(REPO)), "--term", a.topic], cwd=REPO)
+    gates = {0: "関門: 必須をすべて満たす", 1: "関門: 満たさない必須がある"}.get(g.returncode, "関門: 確認できなかった")
+    gates += f"（pipeline/gates/{md.stem}.md）"
+
     # 7〜9. Doc を作り直し、画像を入れ、用語DBに書き戻す
     mk = ["python3", "scripts/make_doc_md.py", str(md.relative_to(REPO))]
     if old_doc:
@@ -471,7 +476,7 @@ def main():
         reg += ["--old-doc-url", old_doc]
     run(reg)
 
-    print(f"\n完了: {gid} / {doc_url}\n{critic}")
+    print(f"\n完了: {gid} / {doc_url}\n{gates}")
     return 0
 
 
