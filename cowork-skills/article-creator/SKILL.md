@@ -406,12 +406,12 @@ cd "${REPO_BASH:-$HOME/workspace/article-creator}" && python3 scripts/novice_rea
 
 ## Step 9.7: 関門と直す候補の確認（必須・v36）
 
-article-critic の代わりに行う。点数は使わない（総合点は人の評価と合わなかった。2026-12-29 の試し採点）。必須項目の合否と、直す候補の文の一覧だけを使う。項目は `prompts/06_gates.json` にあり、正は用語DBの「チェック項目」シートである。
+article-critic の代わりに行う。必須項目の合否と、直す候補の文の一覧だけを使う。点数は用語DBの「採点の記録」シートに残すだけで、合格の線にも直す目標にもしない（総合点は人の評価と合わなかった。2026-12-29 の試し採点）。項目の文言は `prompts/06_gates.json` に、レベルと配点は用語DBの「チェック項目」シートにあり、スクリプトが毎回シートを読む。
 
 1. 次を実行する。`claude -p` を使うので、Cowork では Desktop Commander の start_process で Mac 上で実行する。数分かかるので、待ち時間の上限を長めに取る。結果は `pipeline/gates/{用語}.md` に残る。ファイル名と用語DBの用語名が違うときは `--term` で用語名を渡す。
 
 ```bash
-cd "${REPO_BASH:-$HOME/workspace/article-creator}" && python3 scripts/check_gates.py "drafts/{ファイル名}.md"
+cd "${REPO_BASH:-$HOME/workspace/article-creator}" && python3 scripts/check_gates.py "drafts/{ファイル名}.md" --record
 ```
 
 2. **必須**：不合格の項目をすべて直す。C-09（語源の3点）は、台帳にある材料だけで直す。台帳に無い点は書かない。

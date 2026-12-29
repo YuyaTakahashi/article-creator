@@ -5,6 +5,8 @@
 
 ## v36 — 2026-12-29
 
+- 2026-12-29 版を据え置いたまま lock を更新（点数を用語DBの「採点の記録」に残し、レベルと配点を「チェック項目」シートから読むようにした（書きぶりは変えない）） — 対象: .agent/skills/article-creator/SKILL.md, prompts/06_gates.json, scripts/check_gates.py
+
 article-critic の採点をやめ、必須項目の合否と直す候補の一覧（check_gates.py・06_gates.json）を Step 9.7 に入れた。最小限の説明の字数の書き残し（20〜35字）も30〜60字に直した
 
 レシピhash: `798ae4d57e34`

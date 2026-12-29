@@ -1,26 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""記事1本の必須項目（関門）の合否と、直す候補の一覧を出す（2026-12-29・v36）。点数は出さない。
+"""記事1本の必須項目（関門）の合否と、直す候補の一覧を出す（2026-12-29・v36）。
 
 article-critic の代わりに使う。critic は55語の最後の採点が60点中58点（中央値）に集まり、記事の差が出なかった。
 総合点は人の評価と合わなかったため、人の指摘と合った「必須の合否」と「どの文を直すか」だけを使う。
+点数は記録のためだけに出す（合格の線にしない）。レベルと配点は、用語DBの「チェック項目」シートを読んで決める。
 採点役を2回別々に読ませ、関門は2回が割れたら3回目で決め、直す候補は2回とも挙がった物だけを出す。
 候補の引用が本文に無ければ捨てる。
 
 使い方:
     python3 scripts/check_gates.py "drafts/{用語}.md"               関門＋直す候補
     python3 scripts/check_gates.py "drafts/{用語}.md" --gates-only   直したあとの再確認（関門だけ）
+    --record                          点数を用語DBの「採点の記録」シートに1行足す
+    --google "文"（無ければ「Google見本」シートの行を使う） --edition 版のメモ
     --term 用語名（ファイル名と用語DBの用語名が違うとき） --claims 台帳のパス --model opus
 終了コード: 0=必須をすべて満たす ／ 1=満たさない必須がある ／ 2=確認できなかった
 結果は pipeline/gates/{用語}.md と .json に残し、register_draft.py が .json を見る。
 """
 import argparse, hashlib, json, re, subprocess, sys, unicodedata
+from datetime import date
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 RULES = REPO / "prompts/06_gates.json"
 OUT = REPO / "pipeline/gates"
+SHEET_ID = "1GEhserUiXQIHG8xNl2jUdLvrD2fHzeWXGkdJ_sZGCgY"
+RECORD_TAB = "採点の記録"
 SPLIT = "-- wp分割ライン--"
 
 
@@ -39,6 +45,47 @@ def parse(text):
 def content_hash(text):
     """本文の指紋。フロントマター・画像・空白の違いは無視する（刻印や肖像の差し込みで変わらないように）。"""
     return hashlib.sha256(re.sub(r"\s", "", parse(text)[1]).encode()).hexdigest()[:16]
+
+
+def read_sheet(rng):
+    try:
+        o = subprocess.run(["gws", "sheets", "+read", "--spreadsheet", SHEET_ID, "--range", rng, "--format", "json"],
+                           capture_output=True, text=True, timeout=60).stdout
+        return json.loads(o[o.index("{"):]).get("values", [])
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def sheet_levels():
+    """「チェック項目」シートの {ID: (レベル, 配点)}。読めなければ None。列は見出しの名前で探す。"""
+    rows = read_sheet("'チェック項目'!A1:Z200")
+    if not rows:
+        return None
+    head = rows[0]
+    lv = next((n for n, h in enumerate(head) if h.startswith("レベル")), None)
+    if lv is None or "配点" not in head:
+        return None
+    pt = head.index("配点")
+    out = {}
+    for row in rows[1:]:
+        if row and re.fullmatch(r"[A-Z]-\d\d", row[0]):
+            v = row[pt] if len(row) > pt else ""
+            out[row[0]] = (row[lv] if len(row) > lv else "", float(v) if re.fullmatch(r"\d+(\.\d+)?", str(v)) else None)
+    return out or None
+
+
+def apply_sheet(rules, levels):
+    """シートのレベルと配点を項目に当てる。外す項目を除き、シートに無い・配点が数字でない項目は 0 点にする。"""
+    scored = rules["items"] + rules["machine"]
+    total = {}
+    for i in scored:
+        total[i["id"][:4]] = total.get(i["id"][:4], 0) + i["max"]
+    for i in scored:
+        level, pt = levels.get(i["id"][:4], ("", None))
+        i["pt"] = 0 if level == "外す" else (pt or 0) * i["max"] / total[i["id"][:4]]
+        i["off"] = level == "外す"
+    rules["items"] = [i for i in rules["items"] if not i["off"]]
+    return {k: v[0] for k, v in levels.items()}
 
 
 def norm(s):
@@ -98,7 +145,7 @@ def machine(fm, md, term):
     return gates, cand
 
 
-def prompt(rules, term, md, claims, gates_only):
+def prompt(rules, term, md, claims, gates_only, google=""):
     qs = [f'- {g["id"]}（必須）{g["q"]}' for g in rules["gates"]]
     if not gates_only:
         qs += [f'- {i["id"]}（{"判定" if i["type"] == "level" else "列挙"}・{i["where"]}）{i["q"]}' for i in rules["items"]]
@@ -118,6 +165,7 @@ def prompt(rules, term, md, claims, gates_only):
 # 記事
 {md}
 
+{"# Googleの文（C-11 だけに使う）" + chr(10) + google + chr(10) if google and not gates_only else ""}
 # 出典台帳（C-09 だけに使う）
 {claims or "（台帳なし。C-09 は本文だけで判定する）"}
 
@@ -184,20 +232,82 @@ def merge(runs, rules, md):
     return lack, cand, dropped
 
 
+def machine_rates(fm, md, cand):
+    """機械で見る項目の取れた割合（0〜1）。"""
+    body = re.split(r"^## 関連用語", md.split(SPLIT, 1)[-1], flags=re.M)[0]
+    n = max(1, sum(len(sentences(p)) for p in paragraphs(body)))
+    ids = [c[0] for c in cand]
+    long = ids.count("Q-03") / n
+    rel = re.split(r"^## 関連用語", md, flags=re.M)
+    return {"F-03": 0 if "F-03" in ids else 1, "Q-02": max(0, 1 - ids.count("Q-02") / 3),
+            "Q-03": 1 if long <= .1 else .6 if long <= .2 else .2 if long <= .35 else 0,
+            "F-10": 0 if len(rel) < 2 or re.search("[（(]", rel[1]) else 1}
+
+
+def score(run, rules, rates, md):
+    """1回分の点数。{節: [点, 満点]}。違反は、本文に引用がある物だけ数える。"""
+    us, sec = units(md), {}
+    got = [(i, rates[i["id"]]) for i in rules["machine"] if not i.get("off")]
+    for i in rules["items"]:
+        x = run[i["id"]]
+        if i["type"] == "level":
+            v = {"満たす": 1, "一部": .5}.get(x.get("v"), 0)
+        else:
+            v = max(0, 1 - i["each"] / i["max"] * sum(bool(locate(h.get("q", ""), us)) for h in x.get("hits") or []))
+        got.append((i, v))
+    for i, v in got:
+        s = sec.setdefault(i["sec"], [0, 0])
+        s[0] += v * i["pt"]; s[1] += i["pt"]
+    return sec
+
+
+def total(sec):
+    full = sum(m for _, m in sec.values())
+    return 100 * sum(p for p, _ in sec.values()) / full if full else 0
+
+
+def record(term, edition, runs_sec, rules, ng):
+    n = len(runs_sec)
+    keys = list(rules["sections"])
+    row = [date.today().isoformat(), term, edition, "",
+           round(abs(total(runs_sec[0]) - total(runs_sec[-1])), 1), "・".join(ng) or "なし"]
+    row += [round(sum(s[k][0] for s in runs_sec) / n, 1) if k in runs_sec[0] else "" for k in keys]
+    row += [round(sum(m for _, m in runs_sec[0].values()), 1)]
+    row[3] = '=IFERROR(ROUND(SUM(INDIRECT("G"&ROW()&":N"&ROW()))/INDIRECT("O"&ROW())*100,1),"")'
+    r = subprocess.run(["gws", "sheets", "spreadsheets", "values", "append", "--params", json.dumps(
+        {"spreadsheetId": SHEET_ID, "range": f"'{RECORD_TAB}'!A1:Q1", "valueInputOption": "USER_ENTERED", "insertDataOption": "INSERT_ROWS"}, ensure_ascii=False),
+        "--json", json.dumps({"values": [row]}, ensure_ascii=False)], capture_output=True, text=True, timeout=60)
+    ok = r.returncode == 0 and "updatedRange" in r.stdout
+    print("点数を「採点の記録」シートに足した" if ok else f"警告: 点数をシートに足せなかった: {(r.stderr + r.stdout).strip()[-300:]}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path"); ap.add_argument("--term"); ap.add_argument("--claims")
     ap.add_argument("--model", default="opus"); ap.add_argument("--gates-only", action="store_true")
+    ap.add_argument("--record", action="store_true"); ap.add_argument("--google"); ap.add_argument("--edition", default="")
     ap.add_argument("--out", help="結果を置くフォルダ（既定 pipeline/gates）")
     a = ap.parse_args()
     src = Path(a.path); text = src.read_text(encoding="utf-8")
     fm, md = parse(text); term = a.term or src.stem
     rules = json.loads(RULES.read_text(encoding="utf-8")); GATE_IDS.update(g["id"] for g in rules["gates"])
+    for i in rules["items"] + rules["machine"]:
+        i["pt"] = i["max"]
+    levels = sheet_levels()
+    if levels:
+        levels = apply_sheet(rules, levels)
+    else:
+        print("警告: 「チェック項目」シートを読めなかった。06_gates.json のレベルと配点で続ける", file=sys.stderr)
+        levels = {}
+    google = "" if a.gates_only else a.google or next(
+        (r[1].strip() for r in read_sheet("'Google見本'!A2:B200") or [] if len(r) > 1 and r[0] and name_norm(r[0]) == name_norm(term)), "")
+    if not google:
+        rules["items"] = [i for i in rules["items"] if i.get("needs") != "google"]
     cl = Path(a.claims) if a.claims else REPO / f"research/{term}_claims.md"
     claims = cl.read_text(encoding="utf-8") if cl.exists() else ""
     gates, mcand = machine(fm, md, term)
 
-    p = prompt(rules, term, md, claims, a.gates_only)
+    p = prompt(rules, term, md, claims, a.gates_only, google)
     need = [g["id"] for g in rules["gates"]] + ([] if a.gates_only else [i["id"] for i in rules["items"]])
     try:
         with ThreadPoolExecutor(2) as ex:
@@ -215,12 +325,16 @@ def main():
         keep = v != "満たす" or note or "台帳に無い" in why
         gates[g["id"]] = (g["name"], v == "満たす", (why + note) if keep else "")
     lack, cand, dropped = ([], [], 0) if a.gates_only else merge(runs, rules, md)
-    ng = [k for k, v in gates.items() if not v[1]]
+    # シートで必須でなくした項目は、合否は出すが工程を止めない
+    must = lambda k: levels.get(k, "必須") == "必須"
+    gates = {k: v for k, v in gates.items() if levels.get(k) != "外す"}
+    ng = [k for k, v in gates.items() if not v[1] and must(k)]
+    secs = [] if a.gates_only else [score(x, rules, machine_rates(fm, md, mcand), md) for x in runs[:2]]
 
     L = [f"# 関門と直す候補：{term}", "", f"## 必須（{'すべて満たす' if not ng else f'満たさない項目が{len(ng)}件'}）", "",
          "| 項目 | 合否 | 理由 |", "|---|---|---|"]
     cell = lambda s: str(s).replace("|", "／").replace("\n", " ")
-    L += [f"| {k} {n} | {'合格' if ok else '**不合格**'} | {cell(w)} |" for k, (n, ok, w) in gates.items()]
+    L += [f"| {k} {n} | {'合格' if ok else '**不合格**' if must(k) else '不合格（' + levels[k] + '）'} | {cell(w)} |" for k, (n, ok, w) in gates.items()]
     if not a.gates_only:
         by = {}
         for i, label, u, w in cand + [c for c in mcand if c[0] != "Q-03"]:
@@ -230,15 +344,21 @@ def main():
         L += ["", f"## 足りない中身（{len(lack)}件）", ""] + ([f"- {w}（{v}）：{y}" for _, w, v, y, _ in lack] or ["- なし"])
         long = [c for c in mcand if c[0] == "Q-03"]
         L += ["", f"## 60字を超える文（参考・{len(long)}文）", ""] + [f"- {w}：{u}" for _, _, u, w in long]
+    if secs:
+        avg = {k: [sum(s[k][0] for s in secs) / 2, secs[0][k][1]] for k in secs[0]}
+        L += ["", f"## 点数（記録用。合格の線には使わない）：{sum(map(total, secs)) / 2:.1f}点（2回：{total(secs[0]):.1f}・{total(secs[1]):.1f}）", "",
+              "／".join(f"{rules['sections'][k]} {p:.1f}/{m:g}" for k, (p, m) in avg.items())]
     report = "\n".join(L) + "\n"
     out = Path(a.out) if a.out else OUT
     out.mkdir(parents=True, exist_ok=True)
     name = src.stem + ("_再確認" if a.gates_only else "")
     (out / f"{name}.md").write_text(report, encoding="utf-8")
     (out / f"{src.stem}.json").write_text(json.dumps(
-        {"term": term, "hash": content_hash(text), "pass": not ng, "failed": ng}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        {"term": term, "hash": content_hash(text), "pass": not ng, "failed": ng, "scores": [round(total(s), 1) for s in secs]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(report)
     print(f"書き出した: {out / (name + '.md')}" + (f"（本文に無い引用 {dropped} 件は捨てた）" if dropped else ""))
+    if a.record and secs:
+        record(term, a.edition or fm.get("creator_version", ""), secs, rules, ng)
     return 1 if ng else 0
 
 
